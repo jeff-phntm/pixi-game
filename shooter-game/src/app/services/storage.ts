@@ -6,7 +6,7 @@ export interface ShooterStats {
   totalGames: number;
 }
 
-const STORAGE_KEY = 'pixi_shooter_game_stats_v1';
+const STORAGE_KEY = 'pixi_shooter_game_stats';
 
 @Injectable({
   providedIn: 'root',
