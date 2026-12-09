@@ -4,6 +4,11 @@
   "compileOnSave": false,
   "compilerOptions": {
     "rootDir": "./src",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@app/*": ["./src/app/*"],
+      "@game/*": ["./src/game/*"]
+    },
     "outDir": "./dist/out-tsc",
     "strict": true,
     "noImplicitOverride": true,
