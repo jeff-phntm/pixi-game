@@ -1,0 +1,68 @@
+<div class="menu-overlay">
+  <div class="menu-backdrop"></div>
+  <div class="menu-panel">
+    <div class="hero-badge">
+      <svg class="badge-icon" aria-hidden="true">
+        <use href="assets/icons.svg#rocket" />
+      </svg>
+      <span>WELCOME, PILOT</span>
+    </div>
+
+    <h1 class="game-title">SPACE SHOOTER</h1>
+    <p class="game-subtitle">DEEP SPACE DEFENDER</p>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="lbl">HIGH SCORE</span>
+        <span class="val">{{ gameStateService.highScore() }}</span>
+      </div>
+      <div class="stat-box">
+        <span class="lbl">MAX STAGE</span>
+        <span class="val">{{ gameStateService.highestStage() }} / 25</span>
+      </div>
+    </div>
+
+    <div class="mission-briefing">
+      <h3 class="briefing-title">MISSION BRIEFING</h3>
+      <p class="briefing-text">
+        Battle through 25 hostile stages. Defeat elite dreadnoughts at Stages 5, 10, 15, and 20,
+        and vanquish the Void Mother Final Boss at Stage 25 to liberate the sector!
+      </p>
+    </div>
+
+    <!-- Desktop Keyboard Controls -->
+    <div class="controls-card desktop-controls">
+      <div class="control-entry">
+        <span class="key-pill">WASD / Arrows</span>
+        <span class="action-desc">Navigate Ship</span>
+      </div>
+      <div class="control-entry">
+        <span class="key-pill">Space / X</span>
+        <span class="action-desc">Fire Lasers</span>
+      </div>
+      <div class="control-entry">
+        <span class="key-pill">Esc / P</span>
+        <span class="action-desc">Pause Mission</span>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div class="controls-card mobile-controls">
+      <div class="control-entry">
+        <span class="key-pill">Touch Stick</span>
+        <span class="action-desc">Fly & Steer</span>
+      </div>
+      <div class="control-entry">
+        <span class="key-pill">Fire / Pause</span>
+        <span class="action-desc">Tap Buttons</span>
+      </div>
+    </div>
+
+    <button type="button" class="launch-btn" (click)="startGame.emit()">
+      <span class="btn-text">LAUNCH MISSION</span>
+      <svg class="btn-arrow" aria-hidden="true">
+        <use href="assets/icons.svg#arrow-right" />
+      </svg>
+    </button>
+  </div>
+</div>

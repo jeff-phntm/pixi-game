@@ -6,4 +6,9 @@
   @if (gameStateService.activeLevel() === 'game') {
     <app-hud (pauseClick)="onPauseToggle()" />
   }
+
+  <!-- Main Menu Overlay -->
+  @if (gameStateService.activeLevel() === 'menu') {
+    <app-main-menu (startGame)="onStartGame()" />
+  }
 </div>

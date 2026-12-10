@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
 import { GameHostComponent } from '@app/components/game-host/game-host';
 import { HudComponent } from '@app/components/hud/hud';
+import { MainMenuComponent } from '@app/components/main-menu/main-menu';
 import { GameStateService } from '@app/services/game-state';
 
 @Component({
@@ -12,6 +13,7 @@ import { GameStateService } from '@app/services/game-state';
   imports: [
     GameHostComponent,
     HudComponent,
+    MainMenuComponent,
   ],
 })
 export class AppComponent {
