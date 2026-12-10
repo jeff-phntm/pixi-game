@@ -1,0 +1,26 @@
+<div class="pause-overlay">
+  <div class="pause-backdrop"></div>
+  <div class="pause-panel">
+    <div class="pause-icon">
+      <svg class="pause-svg" aria-hidden="true">
+        <use href="assets/icons.svg#pause" />
+      </svg>
+    </div>
+    <h2 class="pause-title">MISSION PAUSED</h2>
+    <p class="pause-sub">Fighter systems idling in orbit</p>
+
+    <div class="button-stack">
+      <button class="menu-btn primary" (click)="resume.emit()">
+        <span>RESUME FLIGHT</span>
+      </button>
+
+      <button class="menu-btn secondary" (click)="restart.emit()">
+        <span>RESTART MISSION</span>
+      </button>
+
+      <button class="menu-btn danger" (click)="quitToMenu.emit()">
+        <span>ABORT TO MENU</span>
+      </button>
+    </div>
+  </div>
+</div>

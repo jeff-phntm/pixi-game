@@ -11,4 +11,13 @@
   @if (gameStateService.activeLevel() === 'menu') {
     <app-main-menu (startGame)="onStartGame()" />
   }
+
+  <!-- Pause Menu Overlay -->
+  @if (gameStateService.activeLevel() === 'game' && gameStateService.isPaused() && !gameStateService.isGameOver()) {
+    <app-pause-menu
+      (resume)="onResume()"
+      (restart)="onRestart()"
+      (quitToMenu)="onReturnToMenu()"
+    />
+  }
 </div>
