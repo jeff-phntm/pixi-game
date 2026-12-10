@@ -1,0 +1,127 @@
+import { Application, Ticker } from 'pixi.js';
+import { GameStateService } from '@app/services/game-state';
+import { StorageService } from '@app/services/storage';
+import { Colors } from '@game/core/constants';
+import { InputManager } from '@game/core/input-manager';
+import { LevelContext } from '@game/core/level.interface';
+import { ShooterLevel } from '@game/shooter/shooter.level';
+
+export class Game {
+  private readonly tickerCallback = (ticker: Ticker) => this.onTick(ticker);
+
+  readonly inputManager = new InputManager();
+  readonly shooterLevel = new ShooterLevel();
+
+  private accumulator = 0;
+  private isDestroyed = false;
+  private isInitComplete = false;
+
+  app!: Application;
+
+  constructor(
+    private readonly gameStateService: GameStateService,
+    private readonly storageService: StorageService
+  ) {}
+
+  private onTick(ticker: Ticker) {
+    const fixedDt = 1 / 60;
+    const frameDelta = Math.min(ticker.deltaMS / 1000, 0.1);
+
+    this.accumulator += frameDelta;
+    while (this.accumulator >= fixedDt) {
+      this.step(fixedDt);
+      this.accumulator -= fixedDt;
+    }
+
+    this.inputManager.endFrame();
+  }
+
+  private step(fixedDt: number) {
+    this.shooterLevel.update(fixedDt);
+  }
+
+  async init(containerElement: HTMLElement) {
+    this.app = new Application();
+
+    const initialWidth = containerElement.clientWidth || window.innerWidth || 800;
+    const initialHeight = containerElement.clientHeight || window.innerHeight || 600;
+
+    await this.app.init({
+      width: initialWidth,
+      height: initialHeight,
+      backgroundColor: Colors.BACKGROUND,
+      resolution: typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
+      autoDensity: true,
+      antialias: true,
+    });
+
+    this.isInitComplete = true;
+
+    if (this.isDestroyed) {
+      try {
+        this.app.destroy(true, { children: true });
+      } catch {}
+      return;
+    }
+
+    this.app.canvas.style.display = 'block';
+    this.app.canvas.style.width = '100%';
+    this.app.canvas.style.height = '100%';
+    containerElement.appendChild(this.app.canvas);
+
+    const ctx: LevelContext = {
+      app: this.app,
+      input: this.inputManager,
+      gameState: this.gameStateService,
+      storage: this.storageService,
+    };
+
+    await this.shooterLevel.init(ctx);
+    this.app.stage.addChild(this.shooterLevel.container);
+
+    this.app.ticker.add(this.tickerCallback);
+  }
+
+  resize(width: number, height: number) {
+    if (!this.app?.renderer || !this.app.canvas) return;
+    if (width <= 0 || height <= 0) return;
+
+    this.app.renderer.resize(width, height);
+    this.shooterLevel.resize(width, height);
+  }
+
+  restartGame() {
+    if (this.isInitComplete) {
+      this.shooterLevel.restart();
+    }
+  }
+
+  pauseGame() {
+    if (this.isInitComplete) {
+      this.shooterLevel.pauseGame();
+    }
+  }
+
+  resumeGame() {
+    if (this.isInitComplete) {
+      this.shooterLevel.resumeGame();
+    }
+  }
+
+  destroy() {
+    this.isDestroyed = true;
+    if (this.app) {
+      if (this.app.ticker) {
+        this.app.ticker.remove(this.tickerCallback);
+        this.app.ticker.stop();
+      }
+      if (this.isInitComplete) {
+        try {
+          this.shooterLevel.destroy();
+          this.app.destroy(true, { children: true });
+        } catch {}
+      }
+    }
+    this.inputManager.destroy();
+  }
+}
