@@ -1,0 +1,135 @@
+:host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: linear-gradient(180deg, rgba(3, 7, 18, 0.85) 0%, rgba(3, 7, 18, 0) 100%);
+  user-select: none;
+}
+
+.hud-left, .hud-right, .hud-center {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.hud-value {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: #f8fafc;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+}
+
+.score-val {
+  color: #38bdf8;
+}
+
+.wave-val {
+  color: #facc15;
+}
+
+.target-lbl {
+  color: #fda4af;
+}
+
+.target-val {
+  color: #f43f5e;
+  text-shadow: 0 0 10px rgba(244, 63, 94, 0.75);
+}
+
+.best-val {
+  color: #a855f7;
+}
+
+.lives-container {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.ship-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.7));
+  transition: opacity 0.2s, filter 0.2s, transform 0.2s;
+
+  &.lost {
+    opacity: 0.22;
+    filter: grayscale(100%) brightness(0.6);
+    transform: scale(0.85);
+  }
+}
+
+.pause-btn {
+  pointer-events: auto;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #f8fafc;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.1s, border-color 0.15s;
+
+  .pause-svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+    fill: currentColor;
+  }
+
+  &:hover {
+    background: rgba(51, 65, 85, 0.9);
+    border-color: #38bdf8;
+    color: #38bdf8;
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+}
+
+@media (max-width: 600px) {
+  .hud-bar {
+    padding: 6px 10px;
+  }
+  .hud-left, .hud-right, .hud-center {
+    gap: 8px;
+  }
+  .hud-value {
+    font-size: 10px;
+  }
+  .hud-label {
+    font-size: 7px;
+  }
+}

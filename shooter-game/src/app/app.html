@@ -1,4 +1,9 @@
 <div class="game-viewport">
   <!-- PixiJS Canvas Layer -->
   <app-game-host #gameHost />
+
+  <!-- Heads-Up Display -->
+  @if (gameStateService.activeLevel() === 'game') {
+    <app-hud (pauseClick)="onPauseToggle()" />
+  }
 </div>

@@ -1,0 +1,45 @@
+<div class="hud-bar">
+  <div class="hud-left">
+    <div class="hud-item">
+      <span class="hud-label">SCORE</span>
+      <span class="hud-value score-val">{{ gameStateService.currentScore() }}</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">STAGE</span>
+      <span class="hud-value wave-val">{{ gameStateService.currentStage() }} / 25</span>
+    </div>
+    <div class="hud-item target-item">
+      <span class="hud-label target-lbl">TARGET</span>
+      <span class="hud-value target-val">{{ gameStateService.enemiesCleared() }} / {{ gameStateService.stageEnemyTarget() }}</span>
+    </div>
+  </div>
+
+  <div class="hud-center">
+    <div class="hud-item best-item">
+      <span class="hud-label">BEST</span>
+      <span class="hud-value best-val">{{ gameStateService.highScore() }}</span>
+    </div>
+  </div>
+
+  <div class="hud-right">
+    <div class="hud-item lives-item">
+      <span class="hud-label">LIVES</span>
+      <div class="lives-container">
+        @for (i of [1, 2, 3]; track i) {
+          <img
+            src="assets/ship/base_full.webp"
+            alt="Life"
+            class="ship-icon"
+            [class.lost]="i > gameStateService.currentLives()"
+          />
+        }
+      </div>
+    </div>
+
+    <button type="button" class="pause-btn" (click)="pauseClick.emit()" title="Pause Game" aria-label="Pause Game">
+      <svg class="pause-svg" aria-hidden="true">
+        <use href="assets/icons.svg#pause" />
+      </svg>
+    </button>
+  </div>
+</div>
