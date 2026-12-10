@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import {Injectable} from '@angular/core';
 
 export interface ShooterStats {
   highScore: number;
@@ -32,13 +32,15 @@ export class StorageService {
           typeof parsed.highestStage === 'number'
             ? parsed.highestStage
             : typeof parsed.highestWave === 'number'
-            ? parsed.highestWave
-            : 1;
+              ? parsed.highestWave
+              : 1;
 
         this.stats = {
-          highScore: typeof parsed.highScore === 'number' ? parsed.highScore : 0,
+          highScore:
+            typeof parsed.highScore === 'number' ? parsed.highScore : 0,
           highestStage: Math.min(25, Math.max(1, savedStage)),
-          totalGames: typeof parsed.totalGames === 'number' ? parsed.totalGames : 0,
+          totalGames:
+            typeof parsed.totalGames === 'number' ? parsed.totalGames : 0,
         };
       }
     } catch (e) {

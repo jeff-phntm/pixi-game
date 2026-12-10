@@ -17,7 +17,8 @@
   padding: 24px;
 }
 
-.joystick-zone, .actions-zone {
+.joystick-zone,
+.actions-zone {
   pointer-events: auto;
 }
 
@@ -25,7 +26,11 @@
   width: 130px;
   height: 130px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, rgba(30, 41, 59, 0.45) 70%);
+  background: radial-gradient(
+    circle,
+    rgba(14, 165, 233, 0.15) 0%,
+    rgba(30, 41, 59, 0.45) 70%
+  );
   border: 2px solid rgba(56, 189, 248, 0.35);
   display: flex;
   align-items: center;
@@ -78,7 +83,9 @@
   gap: 2px;
   box-shadow: 0 0 25px rgba(239, 68, 68, 0.6);
   touch-action: none;
-  transition: transform 0.08s, box-shadow 0.08s;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s;
 
   &:active {
     transform: scale(0.92);

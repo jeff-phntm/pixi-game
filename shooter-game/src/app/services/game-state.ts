@@ -1,5 +1,6 @@
-import { Injectable, signal, inject } from '@angular/core';
-import { StorageService } from '@app/services/storage';
+import {inject, Injectable, signal} from '@angular/core';
+
+import {StorageService} from '@app/services/storage';
 
 export type GameLevelType = 'menu' | 'game';
 
@@ -39,7 +40,10 @@ export class GameStateService {
   setGameOver(isOver: boolean) {
     this.isGameOver.set(isOver);
     if (isOver) {
-      const isNew = this.storageService.recordGame(this.currentScore(), this.currentStage());
+      const isNew = this.storageService.recordGame(
+        this.currentScore(),
+        this.currentStage(),
+      );
       this.isNewHighScore.set(isNew);
       this.highScore.set(this.storageService.getHighScore());
       this.highestStage.set(this.storageService.getHighestStage());

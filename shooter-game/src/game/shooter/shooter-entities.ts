@@ -1,64 +1,66 @@
-import { AnimatedSprite, Container, Sprite, Texture } from 'pixi.js';
-import { ASSET_PATHS } from '@game/core/asset-loader';
-import { getStripFrames, getTexture } from '@game/core/helpers';
+import type {Texture} from 'pixi.js';
+import {AnimatedSprite, Container, Sprite} from 'pixi.js';
+
+import {ASSET_PATHS} from '@game/core/asset-loader';
+import {getStripFrames, getTexture} from '@game/core/helpers';
 
 export interface Bullet {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
+  damage: number;
   isAlive: boolean;
   isEnemy: boolean;
-  damage: number;
-  type?: 'autocannon' | 'zapper' | 'enemy';
+  radius: number;
   sprite?: Sprite;
+  type?: 'autocannon' | 'zapper' | 'enemy';
+  vx: number;
+  vy: number;
+  x: number;
+  y: number;
 }
 
 export type EnemyType = 'basic' | 'zigzag' | 'boss';
 
 export interface Enemy {
-  type: EnemyType;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
+  container?: Container;
   health: number;
+  hullSprite?: Sprite;
+  isAlive: boolean;
   maxHealth: number;
   points: number;
-  isAlive: boolean;
-  timeAlive: number;
-  container?: Container;
-  hullSprite?: Sprite;
+  radius: number;
   thrustSprite?: AnimatedSprite;
+  timeAlive: number;
+  type: EnemyType;
+  vx: number;
+  vy: number;
+  x: number;
+  y: number;
 }
 
 export type PowerUpType = 'spread' | 'shield' | 'rapid';
 
 export interface PowerUp {
-  type: PowerUpType;
-  x: number;
-  y: number;
-  vy: number;
-  radius: number;
-  isAlive: boolean;
-  timeAlive: number;
+  animSprite?: AnimatedSprite;
   container?: Container;
   iconSprite?: Sprite;
-  animSprite?: AnimatedSprite;
+  isAlive: boolean;
+  radius: number;
+  timeAlive: number;
+  type: PowerUpType;
+  vy: number;
+  x: number;
+  y: number;
 }
 
 export interface Particle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  color: number;
   alpha: number;
-  size: number;
+  color: number;
   life: number;
   maxLife: number;
+  size: number;
+  vx: number;
+  vy: number;
+  x: number;
+  y: number;
 }
 
 export class Ship extends Container {
@@ -89,12 +91,17 @@ export class Ship extends Container {
     if (this.isInitialized) return;
 
     this.idleThrustFrames = getStripFrames(ASSET_PATHS.THRUST_IDLE, 48, 48, 3);
-    this.poweringThrustFrames = getStripFrames(ASSET_PATHS.THRUST_POWERING, 48, 48, 4);
+    this.poweringThrustFrames = getStripFrames(
+      ASSET_PATHS.THRUST_POWERING,
+      48,
+      48,
+      4,
+    );
     this.superchargedThrustFrames = getStripFrames(
       ASSET_PATHS.THRUST_SUPERCHARGED,
       48,
       48,
-      4
+      4,
     );
 
     this.shieldFrames = getStripFrames(ASSET_PATHS.SHIELD_ROUND, 64, 64, 12);
@@ -102,10 +109,15 @@ export class Ship extends Container {
       ASSET_PATHS.SHIELD_INVINCIBLE,
       64,
       64,
-      10
+      10,
     );
 
-    this.autocannonFrames = getStripFrames(ASSET_PATHS.WEAPON_AUTOCANNON, 48, 48, 7);
+    this.autocannonFrames = getStripFrames(
+      ASSET_PATHS.WEAPON_AUTOCANNON,
+      48,
+      48,
+      7,
+    );
     this.zapperFrames = getStripFrames(ASSET_PATHS.WEAPON_ZAPPER, 48, 48, 14);
 
     const shipScale = 1.35;
@@ -157,12 +169,13 @@ export class Ship extends Container {
     lives: number,
     hasSpread: boolean,
     hasRapid: boolean,
-    moveDirX: number
+    moveDirX: number,
   ) {
     if (!this.isInitialized) return;
 
     const targetRotation = moveDirX * 0.14;
-    this.rotation += (targetRotation - this.rotation) * Math.min(1, dtSeconds * 14);
+    this.rotation +=
+      (targetRotation - this.rotation) * Math.min(1, dtSeconds * 14);
 
     if (lives >= 3) {
       this.baseSprite.texture = getTexture(ASSET_PATHS.SHIP_BASE_FULL);
@@ -177,7 +190,7 @@ export class Ship extends Container {
     if (hasRapid !== this.isSupercharged) {
       this.isSupercharged = hasRapid;
       this.engineSprite.texture = getTexture(
-        hasRapid ? ASSET_PATHS.ENGINE_SUPERCHARGED : ASSET_PATHS.ENGINE_BASE
+        hasRapid ? ASSET_PATHS.ENGINE_SUPERCHARGED : ASSET_PATHS.ENGINE_BASE,
       );
     }
 

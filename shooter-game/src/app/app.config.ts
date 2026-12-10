@@ -1,5 +1,6 @@
-import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
+import type {ApplicationConfig} from '@angular/core';
+import {provideZonelessChangeDetection} from '@angular/core';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideZonelessChangeDetection()]
+  providers: [provideZonelessChangeDetection()],
 };

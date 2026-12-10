@@ -14,19 +14,29 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
 }
 
 .result-backdrop {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at center, rgba(239, 68, 68, 0.15) 0%, rgba(3, 7, 18, 0.94) 80%);
+  background: radial-gradient(
+    circle at center,
+    rgba(239, 68, 68, 0.15) 0%,
+    rgba(3, 7, 18, 0.94) 80%
+  );
   backdrop-filter: blur(8px);
   pointer-events: none;
   transition: background 0.3s ease;
 
   &.victory-backdrop {
-    background: radial-gradient(circle at center, rgba(34, 197, 94, 0.22) 0%, rgba(3, 7, 18, 0.94) 80%);
+    background: radial-gradient(
+      circle at center,
+      rgba(34, 197, 94, 0.22) 0%,
+      rgba(3, 7, 18, 0.94) 80%
+    );
   }
 }
 
@@ -45,15 +55,20 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 
   &.victory-panel {
     border-color: rgba(34, 197, 94, 0.45);
-    box-shadow: 0 0 50px rgba(34, 197, 94, 0.35), inset 0 0 20px rgba(34, 197, 94, 0.08);
+    box-shadow:
+      0 0 50px rgba(34, 197, 94, 0.35),
+      inset 0 0 20px rgba(34, 197, 94, 0.08);
   }
 }
 
-.skull-icon, .victory-icon {
+.skull-icon,
+.victory-icon {
   width: 42px;
   height: 42px;
   margin-bottom: 8px;
@@ -122,8 +137,13 @@
 }
 
 @keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
 }
 
 .debrief-box {
@@ -188,7 +208,10 @@
   gap: 8px;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+  transition:
+    transform 0.1s,
+    background 0.15s,
+    box-shadow 0.15s;
 
   &:active {
     transform: scale(0.97);
@@ -254,8 +277,12 @@
     margin-bottom: 16px;
   }
   .debrief-row {
-    .debrief-label { font-size: 10px; }
-    .debrief-val { font-size: 12px; }
+    .debrief-label {
+      font-size: 10px;
+    }
+    .debrief-val {
+      font-size: 12px;
+    }
   }
   .actions-stack {
     gap: 8px;

@@ -13,27 +13,34 @@
   }
 
   <!-- Pause Menu Overlay -->
-  @if (gameStateService.activeLevel() === 'game' && gameStateService.isPaused() && !gameStateService.isGameOver()) {
+  @if (
+    gameStateService.activeLevel() === 'game' &&
+    gameStateService.isPaused() &&
+    !gameStateService.isGameOver()
+  ) {
     <app-pause-menu
-      (resume)="onResume()"
+      (resumeFlight)="onResume()"
       (restart)="onRestart()"
-      (quitToMenu)="onReturnToMenu()"
-    />
+      (quitToMenu)="onReturnToMenu()" />
   }
 
   <!-- Result Screen Overlay -->
-  @if (gameStateService.activeLevel() === 'game' && gameStateService.isGameOver()) {
+  @if (
+    gameStateService.activeLevel() === 'game' && gameStateService.isGameOver()
+  ) {
     <app-result-screen
       (restartGame)="onRestart()"
-      (returnToMenu)="onReturnToMenu()"
-    />
+      (returnToMenu)="onReturnToMenu()" />
   }
 
   <!-- Adaptive Mobile Virtual Controls -->
-  @if (gameStateService.activeLevel() === 'game' && !gameStateService.isPaused() && !gameStateService.isGameOver()) {
+  @if (
+    gameStateService.activeLevel() === 'game' &&
+    !gameStateService.isPaused() &&
+    !gameStateService.isGameOver()
+  ) {
     <app-virtual-controls
       (joystickMove)="onJoystickMove($event)"
-      (buttonAction)="onButtonAction($event)"
-    />
+      (buttonAction)="onButtonAction($event)" />
   }
 </div>

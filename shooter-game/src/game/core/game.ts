@@ -1,27 +1,30 @@
-import { Application, Ticker } from 'pixi.js';
-import { GameStateService } from '@app/services/game-state';
-import { StorageService } from '@app/services/storage';
-import { Colors } from '@game/core/constants';
-import { InputManager } from '@game/core/input-manager';
-import { LevelContext } from '@game/core/level.interface';
-import { ShooterLevel } from '@game/shooter/shooter.level';
+import type {Ticker} from 'pixi.js';
+import {Application} from 'pixi.js';
+
+import {Colors} from '@game/core/constants';
+import {InputManager} from '@game/core/input-manager';
+import type {LevelContext} from '@game/core/level.interface';
+import {ShooterLevel} from '@game/shooter/shooter.level';
+import type {GameStateService} from '@app/services/game-state';
+import type {StorageService} from '@app/services/storage';
 
 export class Game {
-  private readonly tickerCallback = (ticker: Ticker) => this.onTick(ticker);
-
   readonly inputManager = new InputManager();
   readonly shooterLevel = new ShooterLevel();
 
   private accumulator = 0;
   private isDestroyed = false;
   private isInitComplete = false;
+  private readonly tickerCallback: (ticker: Ticker) => void;
 
   app!: Application;
 
   constructor(
     private readonly gameStateService: GameStateService,
-    private readonly storageService: StorageService
-  ) {}
+    private readonly storageService: StorageService,
+  ) {
+    this.tickerCallback = (ticker: Ticker) => this.onTick(ticker);
+  }
 
   private onTick(ticker: Ticker) {
     const fixedDt = 1 / 60;
@@ -43,14 +46,17 @@ export class Game {
   async init(containerElement: HTMLElement) {
     this.app = new Application();
 
-    const initialWidth = containerElement.clientWidth || window.innerWidth || 800;
-    const initialHeight = containerElement.clientHeight || window.innerHeight || 600;
+    const initialWidth =
+      containerElement.clientWidth || window.innerWidth || 800;
+    const initialHeight =
+      containerElement.clientHeight || window.innerHeight || 600;
 
     await this.app.init({
       width: initialWidth,
       height: initialHeight,
       backgroundColor: Colors.BACKGROUND,
-      resolution: typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
+      resolution:
+        typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
       autoDensity: true,
       antialias: true,
     });
@@ -59,8 +65,10 @@ export class Game {
 
     if (this.isDestroyed) {
       try {
-        this.app.destroy(true, { children: true });
-      } catch {}
+        this.app.destroy(true, {children: true});
+      } catch {
+        // Ignore destruction errors
+      }
       return;
     }
 
@@ -71,8 +79,8 @@ export class Game {
 
     const ctx: LevelContext = {
       app: this.app,
-      input: this.inputManager,
       gameState: this.gameStateService,
+      input: this.inputManager,
       storage: this.storageService,
     };
 
@@ -118,8 +126,10 @@ export class Game {
       if (this.isInitComplete) {
         try {
           this.shooterLevel.destroy();
-          this.app.destroy(true, { children: true });
-        } catch {}
+          this.app.destroy(true, {children: true});
+        } catch {
+          // Ignore destruction errors
+        }
       }
     }
     this.inputManager.destroy();

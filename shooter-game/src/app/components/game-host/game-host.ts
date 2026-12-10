@@ -1,16 +1,15 @@
+import type {AfterViewInit, ElementRef, OnDestroy} from '@angular/core';
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   inject,
   NgZone,
-  OnDestroy,
   viewChild,
 } from '@angular/core';
-import { Game } from '@game/core/game';
-import { GameStateService } from '@app/services/game-state';
-import { StorageService } from '@app/services/storage';
+
+import {Game} from '@game/core/game';
+import {GameStateService} from '@app/services/game-state';
+import {StorageService} from '@app/services/storage';
 
 @Component({
   selector: 'app-game-host',
@@ -24,7 +23,8 @@ export class GameHostComponent implements AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
   private readonly storageService = inject(StorageService);
 
-  readonly canvasContainer = viewChild<ElementRef<HTMLDivElement>>('canvasContainer');
+  readonly canvasContainer =
+    viewChild<ElementRef<HTMLDivElement>>('canvasContainer');
 
   private game?: Game;
   private resizeObserver?: ResizeObserver;
@@ -33,7 +33,7 @@ export class GameHostComponent implements AfterViewInit, OnDestroy {
     const container = this.canvasContainer()?.nativeElement;
     if (!container) return;
 
-    this.ngZone.runOutsideAngular(async () => {
+    void this.ngZone.runOutsideAngular(async () => {
       this.game = new Game(this.gameStateService, this.storageService);
       await this.game.init(container);
 
@@ -43,9 +43,9 @@ export class GameHostComponent implements AfterViewInit, OnDestroy {
       }
 
       if (typeof ResizeObserver !== 'undefined') {
-        this.resizeObserver = new ResizeObserver((entries) => {
+        this.resizeObserver = new ResizeObserver(entries => {
           for (const entry of entries) {
-            const { width, height } = entry.contentRect;
+            const {width, height} = entry.contentRect;
             if (width > 0 && height > 0) {
               this.game?.resize(width, height);
             }

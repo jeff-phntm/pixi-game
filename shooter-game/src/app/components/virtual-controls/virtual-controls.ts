@@ -1,7 +1,7 @@
+import type {ElementRef} from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   computed,
   output,
   signal,
@@ -18,13 +18,15 @@ import {
 export class VirtualControlsComponent {
   private readonly maxRadius = 45;
 
-  readonly buttonAction = output<{ name: string; isDown: boolean }>();
-  readonly joystickBaseRef = viewChild<ElementRef<HTMLDivElement>>('joystickBase');
-  readonly joystickMove = output<{ x: number; y: number; active: boolean }>();
+  readonly buttonAction = output<{isDown: boolean; name: string}>();
+  readonly joystickBaseRef =
+    viewChild<ElementRef<HTMLDivElement>>('joystickBase');
+
+  readonly joystickMove = output<{active: boolean; x: number; y: number}>();
   readonly knobX = signal(0);
   readonly knobY = signal(0);
   readonly knobTransform = computed(
-    () => `translate3d(${this.knobX()}px, ${this.knobY()}px, 0)`
+    () => `translate3d(${this.knobX()}px, ${this.knobY()}px, 0)`,
   );
 
   private pointerId: number | null = null;
@@ -75,10 +77,10 @@ export class VirtualControlsComponent {
     this.pointerId = null;
     this.knobX.set(0);
     this.knobY.set(0);
-    this.joystickMove.emit({ x: 0, y: 0, active: false });
+    this.joystickMove.emit({x: 0, y: 0, active: false});
   }
 
   triggerButton(name: string, isDown: boolean) {
-    this.buttonAction.emit({ name, isDown });
+    this.buttonAction.emit({name, isDown});
   }
 }

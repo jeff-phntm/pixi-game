@@ -1,5 +1,6 @@
-import { Assets, Rectangle, Texture } from 'pixi.js';
-import { ASSET_PATHS } from '@game/core/asset-loader';
+import {Assets, Rectangle, Texture} from 'pixi.js';
+
+import {ASSET_PATHS} from '@game/core/asset-loader';
 
 const cachedFrames = new Map<string, Texture[]>();
 let isLoaded = false;
@@ -29,7 +30,7 @@ export function getStripFrames(
   path: string,
   frameWidth: number,
   frameHeight: number,
-  frameCount?: number
+  frameCount?: number,
 ): Texture[] {
   const key = `${path}_${frameWidth}x${frameHeight}_${frameCount ?? 'all'}`;
   const cached = cachedFrames.get(key);

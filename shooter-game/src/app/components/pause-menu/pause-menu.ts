@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import {ChangeDetectionStrategy, Component, output} from '@angular/core';
 
 @Component({
   selector: 'app-pause-menu',
@@ -10,5 +10,5 @@ import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 export class PauseMenuComponent {
   readonly quitToMenu = output();
   readonly restart = output();
-  readonly resume = output();
+  readonly resumeFlight = output();
 }

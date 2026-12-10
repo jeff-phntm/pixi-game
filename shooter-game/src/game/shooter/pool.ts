@@ -4,7 +4,7 @@ export class ObjectPool<T> {
   constructor(
     private readonly createFn: () => T,
     private readonly resetFn: (item: T) => void,
-    initialCapacity = 25
+    initialCapacity = 25,
   ) {
     for (let i = 0; i < initialCapacity; i++) {
       this.pool.push(this.createFn());

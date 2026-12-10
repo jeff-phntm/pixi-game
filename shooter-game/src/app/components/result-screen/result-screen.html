@@ -1,6 +1,10 @@
 <div class="result-overlay">
-  <div class="result-backdrop" [class.victory-backdrop]="gameStateService.isVictory()"></div>
-  <div class="result-panel" [class.victory-panel]="gameStateService.isVictory()">
+  <div
+    class="result-backdrop"
+    [class.victory-backdrop]="gameStateService.isVictory()"></div>
+  <div
+    class="result-panel"
+    [class.victory-panel]="gameStateService.isVictory()">
     @if (gameStateService.isVictory()) {
       <div class="victory-icon">
         <svg class="victory-svg" aria-hidden="true">
@@ -8,7 +12,9 @@
         </svg>
       </div>
       <h1 class="result-title victory-title">MISSION ACCOMPLISHED</h1>
-      <p class="result-sub victory-sub">Sector 04 Liberated — Void Mother Vanquished!</p>
+      <p class="result-sub victory-sub">
+        Sector 04 Liberated — Void Mother Vanquished!
+      </p>
     } @else {
       <div class="skull-icon">
         <svg class="skull-svg" aria-hidden="true">
@@ -34,27 +40,43 @@
     <div class="debrief-box">
       <div class="debrief-row">
         <span class="debrief-label">FINAL SCORE</span>
-        <span class="debrief-val score">{{ gameStateService.currentScore() }}</span>
+        <span class="debrief-val score">{{
+          gameStateService.currentScore()
+        }}</span>
       </div>
       <div class="debrief-row">
-        <span class="debrief-label">{{ gameStateService.isVictory() ? 'STAGE CLEARED' : 'STAGE REACHED' }}</span>
-        <span class="debrief-val wave">{{ gameStateService.currentStage() }} / 25</span>
+        <span class="debrief-label">{{
+          gameStateService.isVictory() ? 'STAGE CLEARED' : 'STAGE REACHED'
+        }}</span>
+        <span class="debrief-val wave"
+          >{{ gameStateService.currentStage() }} / 25</span
+        >
       </div>
       <div class="debrief-row">
         <span class="debrief-label">SECTOR RECORD</span>
-        <span class="debrief-val record">{{ gameStateService.highScore() }}</span>
+        <span class="debrief-val record">{{
+          gameStateService.highScore()
+        }}</span>
       </div>
     </div>
 
     <div class="actions-stack">
-      <button type="button" class="action-btn retry" (click)="restartGame.emit()">
-        <span>{{ gameStateService.isVictory() ? 'PLAY AGAIN' : 'RETRY MISSION' }}</span>
+      <button
+        type="button"
+        class="action-btn retry"
+        (click)="restartGame.emit()">
+        <span>{{
+          gameStateService.isVictory() ? 'PLAY AGAIN' : 'RETRY MISSION'
+        }}</span>
         <svg class="arrow" aria-hidden="true">
           <use href="assets/icons.svg#arrow-right" />
         </svg>
       </button>
 
-      <button type="button" class="action-btn menu" (click)="returnToMenu.emit()">
+      <button
+        type="button"
+        class="action-btn menu"
+        (click)="returnToMenu.emit()">
         <span>MAIN MENU</span>
       </button>
     </div>

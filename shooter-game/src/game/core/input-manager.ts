@@ -1,21 +1,22 @@
 export interface JoystickState {
+  active: boolean;
   x: number;
   y: number;
-  active: boolean;
 }
 
 export class InputManager {
+  private joystick: JoystickState = {active: false, x: 0, y: 0};
   private readonly keysHeld = new Set<string>();
   private readonly keysJustPressed = new Set<string>();
-  private readonly onKeyDownBound = (e: KeyboardEvent) => this.onKeyDown(e);
-  private readonly onKeyUpBound = (e: KeyboardEvent) => this.onKeyUp(e);
-
-  private joystick: JoystickState = { x: 0, y: 0, active: false };
+  private readonly onKeyDownBound: (e: KeyboardEvent) => void;
+  private readonly onKeyUpBound: (e: KeyboardEvent) => void;
   private virtualActionHeld = false;
   private virtualActionJustPressed = false;
   private virtualPauseJustPressed = false;
 
   constructor() {
+    this.onKeyDownBound = (e: KeyboardEvent) => this.onKeyDown(e);
+    this.onKeyUpBound = (e: KeyboardEvent) => this.onKeyUp(e);
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', this.onKeyDownBound);
       window.addEventListener('keyup', this.onKeyUpBound);
@@ -23,7 +24,11 @@ export class InputManager {
   }
 
   private onKeyDown(e: KeyboardEvent) {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+    if (
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(
+        e.code,
+      )
+    ) {
       e.preventDefault();
     }
 
@@ -38,7 +43,7 @@ export class InputManager {
   }
 
   setJoystick(x: number, y: number, active: boolean) {
-    this.joystick = { x, y, active };
+    this.joystick = {active, x, y};
   }
 
   setVirtualButton(name: string, isDown: boolean) {
@@ -72,7 +77,7 @@ export class InputManager {
       dy = this.joystick.y;
     }
 
-    return { x: dx, y: dy };
+    return {x: dx, y: dy};
   }
 
   isActionHeld() {

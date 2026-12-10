@@ -1,5 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
-import { GameStateService } from '@app/services/game-state';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  output,
+} from '@angular/core';
+
+import {GameStateService} from '@app/services/game-state';
 
 @Component({
   selector: 'app-hud',

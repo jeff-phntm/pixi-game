@@ -7,8 +7,7 @@
       (pointerdown)="onPointerDown($event)"
       (pointermove)="onPointerMove($event)"
       (pointerup)="onPointerUp($event)"
-      (pointercancel)="onPointerUp($event)"
-    >
+      (pointercancel)="onPointerUp($event)">
       <div class="joystick-knob" [style.transform]="knobTransform()">
         <div class="knob-core"></div>
       </div>
@@ -22,8 +21,7 @@
       class="action-btn fire-btn"
       (pointerdown)="triggerButton('fire', true)"
       (pointerup)="triggerButton('fire', false)"
-      (pointercancel)="triggerButton('fire', false)"
-    >
+      (pointercancel)="triggerButton('fire', false)">
       <svg class="btn-icon" aria-hidden="true">
         <use href="assets/icons.svg#fire" />
       </svg>
