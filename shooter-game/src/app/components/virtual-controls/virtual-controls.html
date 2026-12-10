@@ -1,0 +1,33 @@
+<div class="controls-container">
+  <!-- Dynamic Left Joystick Pad -->
+  <div class="joystick-zone">
+    <div
+      #joystickBase
+      class="joystick-base"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp($event)"
+      (pointercancel)="onPointerUp($event)"
+    >
+      <div class="joystick-knob" [style.transform]="knobTransform()">
+        <div class="knob-core"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Action Buttons -->
+  <div class="actions-zone">
+    <button
+      type="button"
+      class="action-btn fire-btn"
+      (pointerdown)="triggerButton('fire', true)"
+      (pointerup)="triggerButton('fire', false)"
+      (pointercancel)="triggerButton('fire', false)"
+    >
+      <svg class="btn-icon" aria-hidden="true">
+        <use href="assets/icons.svg#fire" />
+      </svg>
+      <span class="btn-label">FIRE</span>
+    </button>
+  </div>
+</div>

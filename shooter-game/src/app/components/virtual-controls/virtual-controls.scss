@@ -1,0 +1,130 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.controls-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 24px;
+}
+
+.joystick-zone, .actions-zone {
+  pointer-events: auto;
+}
+
+.joystick-base {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, rgba(30, 41, 59, 0.45) 70%);
+  border: 2px solid rgba(56, 189, 248, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  touch-action: none;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.joystick-knob {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #38bdf8 0%, #0284c7 100%);
+  border: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.knob-core {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.actions-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.fire-btn {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ef4444 0%, #b91c1c 100%);
+  border: 3px solid #fecdd3;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 0 25px rgba(239, 68, 68, 0.6);
+  touch-action: none;
+  transition: transform 0.08s, box-shadow 0.08s;
+
+  &:active {
+    transform: scale(0.92);
+    box-shadow: 0 0 35px rgba(239, 68, 68, 0.9);
+  }
+
+  .btn-icon {
+    width: 22px;
+    height: 22px;
+    fill: #ffffff;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+    display: block;
+  }
+
+  .btn-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+  }
+}
+
+/* Hide virtual touch controls on traditional desktop hover mouse setups unless touch active */
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  :host {
+    opacity: 0.25;
+    transition: opacity 0.3s;
+
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .controls-container {
+    padding: 16px;
+  }
+  .joystick-base {
+    width: 110px;
+    height: 110px;
+  }
+  .joystick-knob {
+    width: 48px;
+    height: 48px;
+  }
+  .fire-btn {
+    width: 74px;
+    height: 74px;
+  }
+}

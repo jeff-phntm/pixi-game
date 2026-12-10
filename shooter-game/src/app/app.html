@@ -28,4 +28,12 @@
       (returnToMenu)="onReturnToMenu()"
     />
   }
+
+  <!-- Adaptive Mobile Virtual Controls -->
+  @if (gameStateService.activeLevel() === 'game' && !gameStateService.isPaused() && !gameStateService.isGameOver()) {
+    <app-virtual-controls
+      (joystickMove)="onJoystickMove($event)"
+      (buttonAction)="onButtonAction($event)"
+    />
+  }
 </div>

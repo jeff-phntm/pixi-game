@@ -1,0 +1,84 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+
+@Component({
+  selector: 'app-virtual-controls',
+  standalone: true,
+  templateUrl: './virtual-controls.html',
+  styleUrls: ['./virtual-controls.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class VirtualControlsComponent {
+  private readonly maxRadius = 45;
+
+  readonly buttonAction = output<{ name: string; isDown: boolean }>();
+  readonly joystickBaseRef = viewChild<ElementRef<HTMLDivElement>>('joystickBase');
+  readonly joystickMove = output<{ x: number; y: number; active: boolean }>();
+  readonly knobX = signal(0);
+  readonly knobY = signal(0);
+  readonly knobTransform = computed(
+    () => `translate3d(${this.knobX()}px, ${this.knobY()}px, 0)`
+  );
+
+  private pointerId: number | null = null;
+
+  private updatePosition(clientX: number, clientY: number) {
+    const baseEl = this.joystickBaseRef()?.nativeElement;
+    if (!baseEl) return;
+
+    const rect = baseEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+
+    let kx = dx;
+    let ky = dy;
+    if (dist > this.maxRadius) {
+      kx = (dx / dist) * this.maxRadius;
+      ky = (dy / dist) * this.maxRadius;
+    }
+
+    this.knobX.set(kx);
+    this.knobY.set(ky);
+
+    this.joystickMove.emit({
+      x: kx / this.maxRadius,
+      y: ky / this.maxRadius,
+      active: true,
+    });
+  }
+
+  onPointerDown(event: PointerEvent) {
+    if (this.pointerId !== null) return;
+    this.pointerId = event.pointerId;
+    const baseEl = this.joystickBaseRef()?.nativeElement;
+    baseEl?.setPointerCapture(event.pointerId);
+    this.updatePosition(event.clientX, event.clientY);
+  }
+
+  onPointerMove(event: PointerEvent) {
+    if (this.pointerId !== event.pointerId) return;
+    this.updatePosition(event.clientX, event.clientY);
+  }
+
+  onPointerUp(event: PointerEvent) {
+    if (this.pointerId !== event.pointerId) return;
+    this.pointerId = null;
+    this.knobX.set(0);
+    this.knobY.set(0);
+    this.joystickMove.emit({ x: 0, y: 0, active: false });
+  }
+
+  triggerButton(name: string, isDown: boolean) {
+    this.buttonAction.emit({ name, isDown });
+  }
+}
