@@ -20,4 +20,12 @@
       (quitToMenu)="onReturnToMenu()"
     />
   }
+
+  <!-- Result Screen Overlay -->
+  @if (gameStateService.activeLevel() === 'game' && gameStateService.isGameOver()) {
+    <app-result-screen
+      (restartGame)="onRestart()"
+      (returnToMenu)="onReturnToMenu()"
+    />
+  }
 </div>
