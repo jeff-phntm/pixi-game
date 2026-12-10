@@ -1,0 +1,11 @@
+# Folders
+/.angular
+/.idea
+/dist
+/node_modules
+/public
+
+# File types
+*.json
+*.yaml
+*.yml
