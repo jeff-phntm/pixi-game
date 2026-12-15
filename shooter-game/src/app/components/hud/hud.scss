@@ -96,7 +96,8 @@
   }
 }
 
-.pause-btn {
+.pause-btn,
+.audio-btn {
   pointer-events: auto;
   background: rgba(30, 41, 59, 0.6);
   border: 1px solid rgba(148, 163, 184, 0.25);
@@ -113,9 +114,10 @@
     transform 0.1s,
     border-color 0.15s;
 
-  .pause-svg {
-    width: 14px;
-    height: 14px;
+  .pause-svg,
+  .audio-svg {
+    width: 15px;
+    height: 15px;
     display: block;
     fill: currentColor;
   }

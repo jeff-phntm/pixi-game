@@ -6,6 +6,7 @@ import {InputManager} from '@game/core/input-manager';
 import type {LevelContext} from '@game/core/level.interface';
 import {ShooterLevel} from '@game/shooter/shooter.level';
 import type {GameStateService} from '@app/services/game-state';
+import type {SoundService} from '@app/services/sound';
 import type {StorageService} from '@app/services/storage';
 
 export class Game {
@@ -21,6 +22,7 @@ export class Game {
 
   constructor(
     private readonly gameStateService: GameStateService,
+    private readonly soundService: SoundService,
     private readonly storageService: StorageService,
   ) {
     this.tickerCallback = (ticker: Ticker) => this.onTick(ticker);
@@ -81,12 +83,14 @@ export class Game {
       app: this.app,
       gameState: this.gameStateService,
       input: this.inputManager,
+      sound: this.soundService,
       storage: this.storageService,
     };
 
     await this.shooterLevel.init(ctx);
     this.app.stage.addChild(this.shooterLevel.container);
 
+    this.soundService.startBgm();
     this.app.ticker.add(this.tickerCallback);
   }
 
@@ -118,6 +122,7 @@ export class Game {
 
   destroy() {
     this.isDestroyed = true;
+    this.soundService.stopBgm();
     if (this.app) {
       if (this.app.ticker) {
         this.app.ticker.remove(this.tickerCallback);

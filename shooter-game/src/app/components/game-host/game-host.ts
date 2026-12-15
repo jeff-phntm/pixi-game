@@ -9,6 +9,7 @@ import {
 
 import {Game} from '@game/core/game';
 import {GameStateService} from '@app/services/game-state';
+import {SoundService} from '@app/services/sound';
 import {StorageService} from '@app/services/storage';
 
 @Component({
@@ -21,6 +22,7 @@ import {StorageService} from '@app/services/storage';
 export class GameHostComponent implements AfterViewInit, OnDestroy {
   private readonly gameStateService = inject(GameStateService);
   private readonly ngZone = inject(NgZone);
+  private readonly soundService = inject(SoundService);
   private readonly storageService = inject(StorageService);
 
   readonly canvasContainer =
@@ -34,7 +36,11 @@ export class GameHostComponent implements AfterViewInit, OnDestroy {
     if (!container) return;
 
     void this.ngZone.runOutsideAngular(async () => {
-      this.game = new Game(this.gameStateService, this.storageService);
+      this.game = new Game(
+        this.gameStateService,
+        this.soundService,
+        this.storageService,
+      );
       await this.game.init(container);
 
       const rect = container.getBoundingClientRect();

@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 
 import {GameStateService} from '@app/services/game-state';
+import {SoundService} from '@app/services/sound';
 
 @Component({
   selector: 'app-hud',
@@ -16,5 +17,7 @@ import {GameStateService} from '@app/services/game-state';
 })
 export class HudComponent {
   protected readonly gameStateService = inject(GameStateService);
+  protected readonly soundService = inject(SoundService);
+
   readonly pauseClick = output();
 }

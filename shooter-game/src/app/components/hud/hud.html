@@ -44,6 +44,24 @@
 
     <button
       type="button"
+      class="audio-btn"
+      (click)="soundService.toggleMute()"
+      [title]="soundService.isMuted() ? 'Unmute Audio' : 'Mute Audio'"
+      [attr.aria-label]="
+        soundService.isMuted() ? 'Unmute Audio' : 'Mute Audio'
+      ">
+      <svg class="audio-svg" aria-hidden="true">
+        <use
+          [attr.href]="
+            soundService.isMuted()
+              ? 'assets/icons.svg#volume-off'
+              : 'assets/icons.svg#volume-on'
+          " />
+      </svg>
+    </button>
+
+    <button
+      type="button"
       class="pause-btn"
       (click)="pauseClick.emit()"
       title="Pause Game"
