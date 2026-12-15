@@ -1,8 +1,17 @@
-import type {DestroyOptions} from 'pixi.js';
+import type {DestroyOptions, Text} from 'pixi.js';
 import {AnimatedSprite, Container, Graphics, Sprite, Texture} from 'pixi.js';
 
 import {ASSET_PATHS} from '@game/core/asset-loader';
-import {Colors} from '@game/core/constants';
+import {
+  BOSS_PROFILES,
+  CAMPAIGN_CONFIG,
+  Colors,
+  ENEMY_CONFIG,
+  FX_CONFIG,
+  PLAYER_CONFIG,
+  POWERUP_CONFIG,
+  WEAPON_CONFIG,
+} from '@game/core/constants';
 import {getStripFrames, getTexture, loadAllAssets} from '@game/core/helpers';
 import type {GameLevel, LevelContext} from '@game/core/level.interface';
 import {ObjectPool} from '@game/shooter/pool';
@@ -35,6 +44,8 @@ interface NebulaCloud {
 }
 
 export class ShooterLevel implements GameLevel {
+  private readonly bannerBg = new Graphics();
+  private readonly bannerContainer = new Container();
   private readonly bulletContainer = new Container();
   private readonly enemyContainer = new Container();
   private readonly entitiesGfx = new Graphics();
@@ -46,6 +57,8 @@ export class ShooterLevel implements GameLevel {
   readonly container = new Container();
 
   private autocannonBulletTex!: Texture;
+  private bannerText!: Text;
+  private bannerTimer = 0;
   private basicHullTex!: Texture;
   private bossBulletTex!: Texture;
   private bossHullTex!: Texture;
@@ -63,6 +76,7 @@ export class ShooterLevel implements GameLevel {
   private hasRapid = false;
   private hasShield = false;
   private hasSpread = false;
+  private hitStopTimer = 0;
   private isGameOver = false;
   private isPaused = false;
   private isVictory = false;
@@ -76,6 +90,7 @@ export class ShooterLevel implements GameLevel {
   private score = 0;
   private screenHeight = 600;
   private screenWidth = 800;
+  private shakeTrauma = 0;
   private shieldItemFrames: Texture[] = [];
   private spawnCooldown = 0;
   private spreadTimer = 0;
@@ -274,7 +289,7 @@ export class ShooterLevel implements GameLevel {
   private shootPlayerBullets() {
     const by = this.ship.y - 20;
     const bx = this.ship.x;
-    const bulletSpeed = -680;
+    const bulletSpeed = WEAPON_CONFIG.BULLET_SPEED;
 
     if (!this.hasSpread) {
       const b = this.bulletPool.acquire();
@@ -297,8 +312,7 @@ export class ShooterLevel implements GameLevel {
       }
       this.bullets.push(b);
     } else {
-      const angles = [-0.2, 0, 0.2];
-      for (const angle of angles) {
+      for (const angle of WEAPON_CONFIG.SPREAD_ANGLES) {
         const b = this.bulletPool.acquire();
         b.x = bx;
         b.y = by;
@@ -339,7 +353,7 @@ export class ShooterLevel implements GameLevel {
       this.enemiesClearedThisStage >= this.stageEnemyTarget &&
       this.enemies.length === 0
     ) {
-      if (this.currentStage >= 25) {
+      if (this.currentStage >= CAMPAIGN_CONFIG.FINAL_STAGE) {
         this.isVictory = true;
         this.isGameOver = true;
         this.ctx.gameState.setVictory(true);
@@ -349,11 +363,14 @@ export class ShooterLevel implements GameLevel {
       this.currentStage++;
       this.enemiesSpawnedThisStage = 0;
       this.enemiesClearedThisStage = 0;
-      this.stageEnemyTarget = Math.min(25, 5 + this.currentStage);
+      this.stageEnemyTarget = Math.min(
+        CAMPAIGN_CONFIG.MAX_ENEMY_TARGET,
+        CAMPAIGN_CONFIG.BASE_ENEMY_TARGET + this.currentStage,
+      );
       this.ctx.gameState.setStage(this.currentStage);
       this.ctx.gameState.setStageProgress(0, this.stageEnemyTarget);
 
-      this.score += 800 * this.currentStage;
+      this.score += CAMPAIGN_CONFIG.STAGE_BONUS_POINTS * this.currentStage;
       this.ctx.gameState.setScore(this.score);
       this.ctx?.sound.playStageClear();
 
@@ -373,8 +390,9 @@ export class ShooterLevel implements GameLevel {
   }
 
   private spawnEnemy() {
+    const boss = BOSS_PROFILES[this.currentStage];
     const isBossStage =
-      this.currentStage % 5 === 0 &&
+      Boolean(boss) &&
       this.enemiesSpawnedThisStage === this.stageEnemyTarget - 1;
     let type: EnemyType = 'basic';
 
@@ -391,40 +409,36 @@ export class ShooterLevel implements GameLevel {
     e.isAlive = true;
     e.timeAlive = 0;
 
-    if (type === 'boss') {
-      const isFinalBoss = this.currentStage === 25;
-      e.radius = isFinalBoss ? 52 : 40 + (this.currentStage / 25) * 6;
-      e.health = isFinalBoss ? 550 : 35 + this.currentStage * 12;
-      e.maxHealth = e.health;
-      e.points = isFinalBoss ? 25000 : this.currentStage * 800;
+    if (type === 'boss' && boss) {
+      e.radius = boss.radius;
+      e.health = boss.health;
+      e.maxHealth = boss.health;
+      e.points = boss.points;
       e.x = this.screenWidth / 2;
       e.y = -70;
-      e.vx = isFinalBoss ? 130 : 100 + this.currentStage * 1.5;
+      e.vx = boss.speed;
       e.vy = 40;
 
       if (e.container && e.hullSprite && e.thrustSprite) {
         e.hullSprite.texture = this.bossHullTex;
-        e.hullSprite.tint = isFinalBoss
-          ? Colors.FINAL_BOSS_RED
-          : Colors.BOSS_CRIMSON;
+        e.hullSprite.tint = boss.color;
         e.thrustSprite.textures = this.enemySuperchargedFrames;
-        e.thrustSprite.tint = isFinalBoss ? Colors.BLUE : Colors.YELLOW;
+        e.thrustSprite.tint = boss.thrustColor;
         e.thrustSprite.play();
-        e.container.scale.set(
-          isFinalBoss ? 3.0 : 2.2 + (this.currentStage / 25) * 0.4,
-        );
+        e.container.scale.set(boss.scale);
         e.container.rotation = Math.PI;
         e.container.visible = true;
       }
     } else if (type === 'zigzag') {
-      e.radius = 16;
-      e.health = 2;
-      e.maxHealth = 2;
-      e.points = 140 + this.currentStage * 10;
+      const cfg = ENEMY_CONFIG.INTERCEPTOR;
+      e.radius = cfg.RADIUS;
+      e.health = cfg.HEALTH;
+      e.maxHealth = cfg.HEALTH;
+      e.points = cfg.BASE_POINTS + this.currentStage * cfg.POINTS_PER_STAGE;
       e.x = 40 + Math.random() * Math.max(100, this.screenWidth - 80);
       e.y = -30;
       e.vx = Math.random() > 0.5 ? 120 : -120;
-      e.vy = 110 + this.currentStage * 5;
+      e.vy = cfg.BASE_SPEED + this.currentStage * cfg.SPEED_PER_STAGE;
 
       if (e.container && e.hullSprite && e.thrustSprite) {
         e.hullSprite.texture = this.zigzagHullTex;
@@ -432,19 +446,20 @@ export class ShooterLevel implements GameLevel {
         e.thrustSprite.textures = this.enemyThrustFrames;
         e.thrustSprite.tint = Colors.MAGENTA;
         e.thrustSprite.play();
-        e.container.scale.set(1.2);
+        e.container.scale.set(cfg.SCALE);
         e.container.rotation = Math.PI;
         e.container.visible = true;
       }
     } else {
-      e.radius = 14;
-      e.health = 1;
-      e.maxHealth = 1;
-      e.points = 60 + this.currentStage * 8;
+      const cfg = ENEMY_CONFIG.SCOUT;
+      e.radius = cfg.RADIUS;
+      e.health = cfg.HEALTH;
+      e.maxHealth = cfg.HEALTH;
+      e.points = cfg.BASE_POINTS + this.currentStage * cfg.POINTS_PER_STAGE;
       e.x = 30 + Math.random() * Math.max(100, this.screenWidth - 60);
       e.y = -30;
       e.vx = 0;
-      e.vy = 135 + this.currentStage * 6;
+      e.vy = cfg.BASE_SPEED + this.currentStage * cfg.SPEED_PER_STAGE;
 
       if (e.container && e.hullSprite && e.thrustSprite) {
         e.hullSprite.texture = this.basicHullTex;
@@ -452,7 +467,7 @@ export class ShooterLevel implements GameLevel {
         e.thrustSprite.textures = this.enemyThrustFrames;
         e.thrustSprite.tint = Colors.ORANGE;
         e.thrustSprite.play();
-        e.container.scale.set(1.15);
+        e.container.scale.set(cfg.SCALE);
         e.container.rotation = Math.PI;
         e.container.visible = true;
       }
@@ -523,7 +538,10 @@ export class ShooterLevel implements GameLevel {
         }
       } else if (e.type === 'zigzag') {
         e.y += e.vy * dtSeconds;
-        e.x += Math.sin(e.timeAlive * 4.5) * 160 * dtSeconds;
+        e.x +=
+          Math.sin(e.timeAlive * ENEMY_CONFIG.INTERCEPTOR.FREQUENCY) *
+          ENEMY_CONFIG.INTERCEPTOR.AMPLITUDE *
+          dtSeconds;
         e.x = Math.max(e.radius, Math.min(this.screenWidth - e.radius, e.x));
       } else {
         e.y += e.vy * dtSeconds;
@@ -577,15 +595,15 @@ export class ShooterLevel implements GameLevel {
   private applyPowerUp(type: PowerUpType) {
     if (type === 'spread') {
       this.hasSpread = true;
-      this.spreadTimer = 11.0;
+      this.spreadTimer = POWERUP_CONFIG.SPREAD_DURATION;
     } else if (type === 'rapid') {
       this.hasRapid = true;
-      this.rapidTimer = 9.0;
+      this.rapidTimer = POWERUP_CONFIG.RAPID_DURATION;
     } else if (type === 'shield') {
       this.hasShield = true;
     }
 
-    this.score += 250;
+    this.score += POWERUP_CONFIG.SCORE_BONUS;
     this.ctx.gameState.setScore(this.score);
     this.ctx?.sound.playPowerUp();
     this.spawnHitParticles(this.ship.x, this.ship.y, Colors.BLUE, 18);
@@ -662,7 +680,7 @@ export class ShooterLevel implements GameLevel {
   private handlePlayerHit() {
     if (this.hasShield) {
       this.hasShield = false;
-      this.ship.setInvincible(1.2);
+      this.ship.setInvincible(PLAYER_CONFIG.SHIELD_BREAK_INVINCIBILITY);
       this.ctx?.sound.playShieldDeflect();
       this.spawnHitParticles(this.ship.x, this.ship.y, Colors.BLUE, 20);
       return;
@@ -677,7 +695,7 @@ export class ShooterLevel implements GameLevel {
       this.isGameOver = true;
       this.ctx.gameState.setGameOver(true);
     } else {
-      this.ship.setInvincible(2.5);
+      this.ship.setInvincible(PLAYER_CONFIG.HIT_INVINCIBILITY);
       this.ship.x = this.screenWidth / 2;
       this.ship.y = this.screenHeight - 80;
     }
@@ -697,7 +715,8 @@ export class ShooterLevel implements GameLevel {
       this.stageEnemyTarget,
     );
 
-    const isFinalBossDefeated = e.type === 'boss' && this.currentStage === 25;
+    const isFinalBossDefeated =
+      e.type === 'boss' && this.currentStage === CAMPAIGN_CONFIG.FINAL_STAGE;
     this.spawnHitParticles(
       e.x,
       e.y,
@@ -707,6 +726,7 @@ export class ShooterLevel implements GameLevel {
 
     if (isFinalBossDefeated) {
       this.ctx?.sound.playVictory();
+      this.hitStopTimer = FX_CONFIG.FINAL_BOSS_HIT_STOP;
       this.spawnHitParticles(e.x, e.y, Colors.BLUE, 60);
       this.spawnHitParticles(e.x, e.y, Colors.YELLOW, 60);
       this.isVictory = true;
@@ -717,15 +737,15 @@ export class ShooterLevel implements GameLevel {
 
     this.ctx?.sound.playExplosion(e.type === 'boss');
 
-    if (Math.random() < 0.18 || e.type === 'boss') {
+    if (Math.random() < POWERUP_CONFIG.DROP_CHANCE || e.type === 'boss') {
       const types: PowerUpType[] = ['spread', 'shield', 'rapid'];
       const chosen = types[Math.floor(Math.random() * types.length)];
       const p = this.powerUpPool.acquire();
       p.type = chosen;
       p.x = e.x;
       p.y = e.y;
-      p.vy = 95;
-      p.radius = 14;
+      p.vy = POWERUP_CONFIG.FALL_SPEED;
+      p.radius = POWERUP_CONFIG.RADIUS;
       p.isAlive = true;
       p.timeAlive = 0;
 
@@ -879,6 +899,7 @@ export class ShooterLevel implements GameLevel {
     this.container.addChild(this.entitiesGfx);
     this.container.addChild(this.ship);
     this.container.addChild(this.particlesGfx);
+    this.container.addChild(this.bannerContainer);
 
     this.initPools();
     this.ship.initSprites();
@@ -889,7 +910,7 @@ export class ShooterLevel implements GameLevel {
 
   restart() {
     this.score = 0;
-    this.lives = 3;
+    this.lives = PLAYER_CONFIG.INITIAL_LIVES;
     this.currentStage = 1;
     this.enemiesSpawnedThisStage = 0;
     this.enemiesClearedThisStage = 0;
@@ -904,6 +925,10 @@ export class ShooterLevel implements GameLevel {
     this.isPaused = false;
     this.isGameOver = false;
     this.isVictory = false;
+    this.shakeTrauma = 0;
+    this.hitStopTimer = 0;
+    this.container.x = 0;
+    this.container.y = 0;
 
     if (this.bulletPool) {
       this.bullets.forEach(b => this.bulletPool.release(b));
@@ -924,7 +949,7 @@ export class ShooterLevel implements GameLevel {
     this.ship.x = this.screenWidth / 2;
     this.ship.y = this.screenHeight - 80;
     this.ship.rotation = 0;
-    this.ship.setInvincible(2.0);
+    this.ship.setInvincible(PLAYER_CONFIG.RESPAWN_INVINCIBILITY);
 
     const isMenu = this.ctx?.gameState.activeLevel() === 'menu';
     this.ship.visible = !isMenu;
@@ -933,7 +958,7 @@ export class ShooterLevel implements GameLevel {
       this.ctx.gameState.setScore(0);
       this.ctx.gameState.setStage(1);
       this.ctx.gameState.setStageProgress(0, 6);
-      this.ctx.gameState.setLives(3);
+      this.ctx.gameState.setLives(PLAYER_CONFIG.INITIAL_LIVES);
       this.ctx.gameState.setPaused(false);
       this.ctx.gameState.setGameOver(false);
     }
@@ -996,7 +1021,7 @@ export class ShooterLevel implements GameLevel {
     }
 
     const move = this.ctx.input.getMovementVector();
-    const speed = 360 * dtSeconds;
+    const speed = PLAYER_CONFIG.SPEED * dtSeconds;
     this.ship.x += move.x * speed;
     this.ship.y += move.y * speed;
 
@@ -1022,7 +1047,9 @@ export class ShooterLevel implements GameLevel {
     );
 
     this.fireCooldown -= dtSeconds;
-    const baseRate = this.hasRapid ? 0.08 : 0.16;
+    const baseRate = this.hasRapid
+      ? WEAPON_CONFIG.RAPID_COOLDOWN
+      : WEAPON_CONFIG.AUTOCANNON_COOLDOWN;
     if (
       (this.ctx.input.isActionHeld() || this.ctx.input.isActionPressed()) &&
       this.fireCooldown <= 0
@@ -1058,6 +1085,11 @@ export class ShooterLevel implements GameLevel {
 
     this.initStars();
     this.initNebulas();
+
+    if (this.bannerContainer) {
+      this.bannerContainer.x = this.screenWidth / 2;
+      this.bannerContainer.y = this.screenHeight * FX_CONFIG.BANNER_DISPLAY_Y;
+    }
   }
 
   destroy(options?: DestroyOptions) {
