@@ -1,5 +1,13 @@
-import type {DestroyOptions, Text} from 'pixi.js';
-import {AnimatedSprite, Container, Graphics, Sprite, Texture} from 'pixi.js';
+import type {DestroyOptions} from 'pixi.js';
+import {
+  AnimatedSprite,
+  Container,
+  Graphics,
+  Sprite,
+  Text,
+  TextStyle,
+  Texture,
+} from 'pixi.js';
 
 import {ASSET_PATHS} from '@game/core/asset-loader';
 import {
@@ -89,8 +97,8 @@ export class ShooterLevel implements GameLevel {
   private rapidTimer = 0;
   private score = 0;
   private screenHeight = 600;
+  private screenShake = 0;
   private screenWidth = 800;
-  private shakeTrauma = 0;
   private shieldItemFrames: Texture[] = [];
   private spawnCooldown = 0;
   private spreadTimer = 0;
@@ -373,6 +381,7 @@ export class ShooterLevel implements GameLevel {
       this.score += CAMPAIGN_CONFIG.STAGE_BONUS_POINTS * this.currentStage;
       this.ctx.gameState.setScore(this.score);
       this.ctx?.sound.playStageClear();
+      this.showStageBanner(this.currentStage);
 
       this.spawnHitParticles(
         this.screenWidth / 2,
@@ -387,6 +396,52 @@ export class ShooterLevel implements GameLevel {
         40,
       );
     }
+  }
+
+  private showStageBanner(stage: number) {
+    this.bannerTimer = FX_CONFIG.BANNER_DURATION;
+    this.bannerContainer.visible = true;
+    this.bannerContainer.alpha = 0;
+
+    const isFinalBoss = stage === CAMPAIGN_CONFIG.FINAL_STAGE;
+    const boss = BOSS_PROFILES[stage];
+
+    let title = `STAGE 0${stage} : PATROL ENGAGED`;
+    if (stage >= 10) title = `STAGE ${stage} : COMBAT ZONE`;
+    if (boss) {
+      title = isFinalBoss
+        ? `FINAL BATTLE : ${boss.name}`
+        : `WARNING : ${boss.name} DETECTED`;
+    }
+
+    this.bannerText.text = title;
+    this.bannerText.style.fill = isFinalBoss
+      ? Colors.FINAL_BOSS_RED
+      : boss
+        ? Colors.BOSS_CRIMSON
+        : Colors.BLUE;
+
+    const w = Math.min(
+      this.screenWidth - 40,
+      Math.max(340, this.bannerText.width + 48),
+    );
+    const h = 44;
+    this.bannerBg.clear();
+    this.bannerBg
+      .roundRect(-w / 2, -h / 2, w, h, 8)
+      .fill({color: Colors.BACKGROUND, alpha: 0.92})
+      .stroke({
+        alpha: 0.85,
+        color: isFinalBoss
+          ? Colors.FINAL_BOSS_RED
+          : boss
+            ? Colors.BOSS_CRIMSON
+            : Colors.BLUE,
+        width: 2,
+      });
+
+    this.bannerContainer.x = this.screenWidth / 2;
+    this.bannerContainer.y = this.screenHeight * FX_CONFIG.BANNER_DISPLAY_Y;
   }
 
   private spawnEnemy() {
@@ -476,6 +531,24 @@ export class ShooterLevel implements GameLevel {
     this.enemies.push(e);
   }
 
+  private updateBanner(dtSeconds: number) {
+    if (this.bannerTimer > 0) {
+      this.bannerTimer -= dtSeconds;
+      if (this.bannerTimer <= 0) {
+        this.bannerContainer.visible = false;
+      } else {
+        const elapsed = FX_CONFIG.BANNER_DURATION - this.bannerTimer;
+        if (elapsed < 0.25) {
+          this.bannerContainer.alpha = elapsed / 0.25;
+        } else if (this.bannerTimer < 0.35) {
+          this.bannerContainer.alpha = this.bannerTimer / 0.35;
+        } else {
+          this.bannerContainer.alpha = 1;
+        }
+      }
+    }
+  }
+
   private updateBullets(dtSeconds: number) {
     for (let i = this.bullets.length - 1; i >= 0; i--) {
       const b = this.bullets[i];
@@ -497,6 +570,23 @@ export class ShooterLevel implements GameLevel {
         this.bulletPool.release(b);
         this.bullets.splice(i, 1);
       }
+    }
+  }
+
+  private updateCameraShake(dtSeconds: number) {
+    if (this.screenShake > 0) {
+      const shake = this.screenShake * this.screenShake;
+      const maxOffset = FX_CONFIG.MAX_SHAKE_OFFSET;
+      const angle = Math.random() * Math.PI * 2;
+      this.container.x = Math.cos(angle) * maxOffset * shake;
+      this.container.y = Math.sin(angle) * maxOffset * shake;
+      this.screenShake = Math.max(
+        0,
+        this.screenShake - dtSeconds * FX_CONFIG.SHAKE_DECAY,
+      );
+    } else {
+      this.container.x = 0;
+      this.container.y = 0;
     }
   }
 
@@ -592,6 +682,10 @@ export class ShooterLevel implements GameLevel {
     }
   }
 
+  private triggerScreenShake(amount: number) {
+    this.screenShake = Math.min(1.0, this.screenShake + amount);
+  }
+
   private applyPowerUp(type: PowerUpType) {
     if (type === 'spread') {
       this.hasSpread = true;
@@ -682,6 +776,7 @@ export class ShooterLevel implements GameLevel {
       this.hasShield = false;
       this.ship.setInvincible(PLAYER_CONFIG.SHIELD_BREAK_INVINCIBILITY);
       this.ctx?.sound.playShieldDeflect();
+      this.triggerScreenShake(0.25);
       this.spawnHitParticles(this.ship.x, this.ship.y, Colors.BLUE, 20);
       return;
     }
@@ -689,6 +784,8 @@ export class ShooterLevel implements GameLevel {
     this.lives--;
     this.ctx.gameState.setLives(this.lives);
     this.ctx?.sound.playPlayerHit();
+    this.triggerScreenShake(0.55);
+    this.hitStopTimer = FX_CONFIG.HIT_STOP_DURATION;
     this.spawnHitParticles(this.ship.x, this.ship.y, Colors.RED, 30);
 
     if (this.lives <= 0) {
@@ -726,6 +823,7 @@ export class ShooterLevel implements GameLevel {
 
     if (isFinalBossDefeated) {
       this.ctx?.sound.playVictory();
+      this.triggerScreenShake(1.0);
       this.hitStopTimer = FX_CONFIG.FINAL_BOSS_HIT_STOP;
       this.spawnHitParticles(e.x, e.y, Colors.BLUE, 60);
       this.spawnHitParticles(e.x, e.y, Colors.YELLOW, 60);
@@ -736,6 +834,10 @@ export class ShooterLevel implements GameLevel {
     }
 
     this.ctx?.sound.playExplosion(e.type === 'boss');
+    this.triggerScreenShake(e.type === 'boss' ? 0.8 : 0.12);
+    if (e.type === 'boss') {
+      this.hitStopTimer = FX_CONFIG.BOSS_HIT_STOP;
+    }
 
     if (Math.random() < POWERUP_CONFIG.DROP_CHANCE || e.type === 'boss') {
       const types: PowerUpType[] = ['spread', 'shield', 'rapid'];
@@ -892,6 +994,26 @@ export class ShooterLevel implements GameLevel {
     );
     this.rapidItemTex = getTexture(ASSET_PATHS.ENGINE_SUPERCHARGED);
 
+    this.bannerText = new Text({
+      text: '',
+      style: new TextStyle({
+        align: 'center',
+        dropShadow: {
+          alpha: 0.8,
+          blur: 4,
+          color: Colors.BACKGROUND,
+          distance: 2,
+        },
+        fill: Colors.BLUE,
+        fontFamily: ['Press Start 2P', 'monospace'],
+        fontSize: 12,
+      }),
+    });
+    this.bannerText.anchor.set(0.5);
+    this.bannerContainer.addChild(this.bannerBg);
+    this.bannerContainer.addChild(this.bannerText);
+    this.bannerContainer.visible = false;
+
     this.container.addChild(this.starGfx);
     this.container.addChild(this.bulletContainer);
     this.container.addChild(this.enemyContainer);
@@ -925,10 +1047,11 @@ export class ShooterLevel implements GameLevel {
     this.isPaused = false;
     this.isGameOver = false;
     this.isVictory = false;
-    this.shakeTrauma = 0;
+    this.screenShake = 0;
     this.hitStopTimer = 0;
     this.container.x = 0;
     this.container.y = 0;
+    this.showStageBanner(1);
 
     if (this.bulletPool) {
       this.bullets.forEach(b => this.bulletPool.release(b));
@@ -988,6 +1111,15 @@ export class ShooterLevel implements GameLevel {
   }
 
   update(dtSeconds: number) {
+    this.updateCameraShake(dtSeconds);
+    this.updateBanner(dtSeconds);
+
+    if (this.hitStopTimer > 0) {
+      this.hitStopTimer -= dtSeconds;
+      this.renderEntities();
+      return;
+    }
+
     this.updateStarsAndNebulas(dtSeconds);
 
     if (this.ctx?.gameState.activeLevel() === 'menu') {
