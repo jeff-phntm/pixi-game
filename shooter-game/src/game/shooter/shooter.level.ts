@@ -320,6 +320,8 @@ export class ShooterLevel implements GameLevel {
         this.bullets.push(b);
       }
     }
+
+    this.ctx?.sound.playLaser(this.hasSpread ? 'zapper' : 'autocannon');
   }
 
   private updateEnemySpawns(dtSeconds: number) {
@@ -353,6 +355,7 @@ export class ShooterLevel implements GameLevel {
 
       this.score += 800 * this.currentStage;
       this.ctx.gameState.setScore(this.score);
+      this.ctx?.sound.playStageClear();
 
       this.spawnHitParticles(
         this.screenWidth / 2,
@@ -584,6 +587,7 @@ export class ShooterLevel implements GameLevel {
 
     this.score += 250;
     this.ctx.gameState.setScore(this.score);
+    this.ctx?.sound.playPowerUp();
     this.spawnHitParticles(this.ship.x, this.ship.y, Colors.BLUE, 18);
   }
 
@@ -659,12 +663,14 @@ export class ShooterLevel implements GameLevel {
     if (this.hasShield) {
       this.hasShield = false;
       this.ship.setInvincible(1.2);
+      this.ctx?.sound.playShieldDeflect();
       this.spawnHitParticles(this.ship.x, this.ship.y, Colors.BLUE, 20);
       return;
     }
 
     this.lives--;
     this.ctx.gameState.setLives(this.lives);
+    this.ctx?.sound.playPlayerHit();
     this.spawnHitParticles(this.ship.x, this.ship.y, Colors.RED, 30);
 
     if (this.lives <= 0) {
@@ -700,6 +706,7 @@ export class ShooterLevel implements GameLevel {
     );
 
     if (isFinalBossDefeated) {
+      this.ctx?.sound.playVictory();
       this.spawnHitParticles(e.x, e.y, Colors.BLUE, 60);
       this.spawnHitParticles(e.x, e.y, Colors.YELLOW, 60);
       this.isVictory = true;
@@ -707,6 +714,8 @@ export class ShooterLevel implements GameLevel {
       this.ctx?.gameState.setVictory(true);
       return;
     }
+
+    this.ctx?.sound.playExplosion(e.type === 'boss');
 
     if (Math.random() < 0.18 || e.type === 'boss') {
       const types: PowerUpType[] = ['spread', 'shield', 'rapid'];
