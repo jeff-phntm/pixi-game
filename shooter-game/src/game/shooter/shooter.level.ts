@@ -11,13 +11,17 @@ import {
 
 import {ASSET_PATHS} from '@game/core/asset-loader';
 import {
+  BOSS_COMBAT_CONFIG,
   BOSS_PROFILES,
   CAMPAIGN_CONFIG,
   Colors,
   ENEMY_CONFIG,
+  ENGINE_CONFIG,
   FX_CONFIG,
   PLAYER_CONFIG,
+  POOL_CONFIG,
   POWERUP_CONFIG,
+  STARFIELD_CONFIG,
   WEAPON_CONFIG,
 } from '@game/core/constants';
 import {getStripFrames, getTexture, loadAllAssets} from '@game/core/helpers';
@@ -26,12 +30,15 @@ import {ObjectPool} from '@game/shooter/pool';
 import type {
   Bullet,
   Enemy,
-  EnemyType,
   Particle,
   PowerUp,
-  PowerUpType,
 } from '@game/shooter/shooter-entities';
-import {Ship} from '@game/shooter/shooter-entities';
+import {
+  EnemyType,
+  PowerUpType,
+  Ship,
+  WeaponType,
+} from '@game/shooter/shooter-entities';
 
 interface Star {
   alpha: number;
@@ -88,7 +95,7 @@ export class ShooterLevel implements GameLevel {
   private isGameOver = false;
   private isPaused = false;
   private isVictory = false;
-  private lives = 3;
+  private lives = PLAYER_CONFIG.INITIAL_LIVES;
   private nebulas: NebulaCloud[] = [];
   private particles: Particle[] = [];
   private powerUpPool!: ObjectPool<PowerUp>;
@@ -96,9 +103,9 @@ export class ShooterLevel implements GameLevel {
   private rapidItemTex!: Texture;
   private rapidTimer = 0;
   private score = 0;
-  private screenHeight = 600;
+  private screenHeight: number = ENGINE_CONFIG.DEFAULT_HEIGHT;
   private screenShake = 0;
-  private screenWidth = 800;
+  private screenWidth: number = ENGINE_CONFIG.DEFAULT_WIDTH;
   private shieldItemFrames: Texture[] = [];
   private spawnCooldown = 0;
   private spreadTimer = 0;
@@ -133,7 +140,7 @@ export class ShooterLevel implements GameLevel {
           b.sprite.visible = false;
         }
       },
-      25,
+      POOL_CONFIG.BULLETS,
     );
 
     this.enemyPool = new ObjectPool<Enemy>(
@@ -154,20 +161,20 @@ export class ShooterLevel implements GameLevel {
         this.enemyContainer.addChild(container);
 
         return {
-          type: 'basic',
-          x: 0,
-          y: 0,
-          vx: 0,
-          vy: 0,
-          radius: 14,
+          container,
           health: 1,
+          hullSprite,
+          isAlive: false,
           maxHealth: 1,
           points: 50,
-          isAlive: false,
-          timeAlive: 0,
-          container,
-          hullSprite,
+          radius: 14,
           thrustSprite,
+          timeAlive: 0,
+          type: EnemyType.BASIC,
+          vx: 0,
+          vy: 0,
+          x: 0,
+          y: 0,
         };
       },
       e => {
@@ -176,7 +183,7 @@ export class ShooterLevel implements GameLevel {
           e.container.visible = false;
         }
       },
-      20,
+      POOL_CONFIG.ENEMIES,
     );
 
     this.powerUpPool = new ObjectPool<PowerUp>(
@@ -195,16 +202,16 @@ export class ShooterLevel implements GameLevel {
         this.powerUpContainer.addChild(container);
 
         return {
-          type: 'spread',
-          x: 0,
-          y: 0,
-          vy: 95,
-          radius: 14,
-          isAlive: false,
-          timeAlive: 0,
+          animSprite,
           container,
           iconSprite,
-          animSprite,
+          isAlive: false,
+          radius: POWERUP_CONFIG.RADIUS,
+          timeAlive: 0,
+          type: PowerUpType.SPREAD,
+          vy: POWERUP_CONFIG.FALL_SPEED,
+          x: 0,
+          y: 0,
         };
       },
       p => {
@@ -213,32 +220,38 @@ export class ShooterLevel implements GameLevel {
           p.container.visible = false;
         }
       },
-      12,
+      POOL_CONFIG.POWERUPS,
     );
   }
 
   private initStars() {
     this.stars = [];
     const count = Math.min(
-      180,
-      Math.floor((this.screenWidth * this.screenHeight) / 4500),
+      STARFIELD_CONFIG.MAX_STARS,
+      Math.floor(
+        (this.screenWidth * this.screenHeight) /
+          STARFIELD_CONFIG.STAR_DENSITY_DIVISOR,
+      ),
     );
     for (let i = 0; i < count; i++) {
       const layer = Math.random() < 0.2 ? 3 : Math.random() < 0.6 ? 2 : 1;
       this.stars.push({
-        x: Math.random() * this.screenWidth,
-        y: Math.random() * this.screenHeight,
-        speed: layer === 3 ? 160 : layer === 2 ? 80 : 35,
-        size: layer === 3 ? 2.5 : layer === 2 ? 1.8 : 1.2,
         alpha: layer === 3 ? 0.9 : layer === 2 ? 0.6 : 0.35,
         layer,
+        size: layer === 3 ? 2.5 : layer === 2 ? 1.8 : 1.2,
+        speed: layer === 3 ? 160 : layer === 2 ? 80 : 35,
+        x: Math.random() * this.screenWidth,
+        y: Math.random() * this.screenHeight,
       });
     }
   }
 
   private initNebulas() {
     this.nebulas = [];
-    const count = Math.max(3, Math.floor(this.screenWidth / 260));
+    const count = Math.max(
+      3,
+      Math.floor(this.screenWidth / STARFIELD_CONFIG.NEBULA_DIVISOR),
+    );
     const colors = [
       Colors.NEBULA_INDIGO,
       Colors.NEBULA_SLATE,
@@ -309,7 +322,7 @@ export class ShooterLevel implements GameLevel {
       b.isAlive = true;
       b.isEnemy = false;
       b.damage = 1;
-      b.type = 'autocannon';
+      b.type = WeaponType.AUTOCANNON;
       if (b.sprite) {
         b.sprite.texture = this.autocannonBulletTex;
         b.sprite.rotation = 0;
@@ -330,7 +343,7 @@ export class ShooterLevel implements GameLevel {
         b.isAlive = true;
         b.isEnemy = false;
         b.damage = 1;
-        b.type = 'zapper';
+        b.type = WeaponType.ZAPPER;
         if (b.sprite) {
           b.sprite.texture = this.zapperBulletTex;
           b.sprite.rotation = angle;
@@ -449,14 +462,14 @@ export class ShooterLevel implements GameLevel {
     const isBossStage =
       Boolean(boss) &&
       this.enemiesSpawnedThisStage === this.stageEnemyTarget - 1;
-    let type: EnemyType = 'basic';
+    let type: EnemyType = EnemyType.BASIC;
 
     if (isBossStage) {
-      type = 'boss';
+      type = EnemyType.BOSS;
     } else if (
       Math.random() < Math.min(0.65, 0.25 + this.currentStage * 0.02)
     ) {
-      type = 'zigzag';
+      type = EnemyType.ZIGZAG;
     }
 
     const e = this.enemyPool.acquire();
@@ -464,7 +477,7 @@ export class ShooterLevel implements GameLevel {
     e.isAlive = true;
     e.timeAlive = 0;
 
-    if (type === 'boss' && boss) {
+    if (type === EnemyType.BOSS && boss) {
       e.radius = boss.radius;
       e.health = boss.health;
       e.maxHealth = boss.health;
@@ -484,7 +497,7 @@ export class ShooterLevel implements GameLevel {
         e.container.rotation = Math.PI;
         e.container.visible = true;
       }
-    } else if (type === 'zigzag') {
+    } else if (type === EnemyType.ZIGZAG) {
       const cfg = ENEMY_CONFIG.INTERCEPTOR;
       e.radius = cfg.RADIUS;
       e.health = cfg.HEALTH;
@@ -595,8 +608,8 @@ export class ShooterLevel implements GameLevel {
       const e = this.enemies[i];
       e.timeAlive += dtSeconds;
 
-      if (e.type === 'boss') {
-        if (e.y < 110) {
+      if (e.type === EnemyType.BOSS) {
+        if (e.y < BOSS_COMBAT_CONFIG.PATROL_Y) {
           e.y += e.vy * dtSeconds;
         } else {
           e.x += e.vx * dtSeconds;
@@ -608,13 +621,13 @@ export class ShooterLevel implements GameLevel {
             const eb = this.bulletPool.acquire();
             eb.x = e.x;
             eb.y = e.y + e.radius;
-            eb.vx = (Math.random() - 0.5) * 140;
-            eb.vy = 280;
-            eb.radius = 7;
+            eb.vx = (Math.random() - 0.5) * BOSS_COMBAT_CONFIG.BULLET_DRIFT;
+            eb.vy = BOSS_COMBAT_CONFIG.BULLET_SPEED;
+            eb.radius = BOSS_COMBAT_CONFIG.BULLET_RADIUS;
             eb.isAlive = true;
             eb.isEnemy = true;
             eb.damage = 1;
-            eb.type = 'enemy';
+            eb.type = WeaponType.ENEMY;
             if (eb.sprite) {
               eb.sprite.texture = this.bossBulletTex;
               eb.sprite.rotation = Math.PI;
@@ -626,7 +639,7 @@ export class ShooterLevel implements GameLevel {
             this.bullets.push(eb);
           }
         }
-      } else if (e.type === 'zigzag') {
+      } else if (e.type === EnemyType.ZIGZAG) {
         e.y += e.vy * dtSeconds;
         e.x +=
           Math.sin(e.timeAlive * ENEMY_CONFIG.INTERCEPTOR.FREQUENCY) *
@@ -640,7 +653,7 @@ export class ShooterLevel implements GameLevel {
       if (e.container) {
         e.container.x = e.x;
         e.container.y = e.y;
-        if (e.type === 'zigzag') {
+        if (e.type === EnemyType.ZIGZAG) {
           e.container.rotation = Math.PI - Math.sin(e.timeAlive * 4.5) * 0.15;
         }
       }
@@ -687,13 +700,13 @@ export class ShooterLevel implements GameLevel {
   }
 
   private applyPowerUp(type: PowerUpType) {
-    if (type === 'spread') {
+    if (type === PowerUpType.SPREAD) {
       this.hasSpread = true;
       this.spreadTimer = POWERUP_CONFIG.SPREAD_DURATION;
-    } else if (type === 'rapid') {
+    } else if (type === PowerUpType.RAPID) {
       this.hasRapid = true;
       this.rapidTimer = POWERUP_CONFIG.RAPID_DURATION;
-    } else if (type === 'shield') {
+    } else if (type === PowerUpType.SHIELD) {
       this.hasShield = true;
     }
 
@@ -813,12 +826,13 @@ export class ShooterLevel implements GameLevel {
     );
 
     const isFinalBossDefeated =
-      e.type === 'boss' && this.currentStage === CAMPAIGN_CONFIG.FINAL_STAGE;
+      e.type === EnemyType.BOSS &&
+      this.currentStage === CAMPAIGN_CONFIG.FINAL_STAGE;
     this.spawnHitParticles(
       e.x,
       e.y,
       Colors.ORANGE,
-      isFinalBossDefeated ? 90 : e.type === 'boss' ? 45 : 16,
+      isFinalBossDefeated ? 90 : e.type === EnemyType.BOSS ? 45 : 16,
     );
 
     if (isFinalBossDefeated) {
@@ -833,14 +847,21 @@ export class ShooterLevel implements GameLevel {
       return;
     }
 
-    this.ctx?.sound.playExplosion(e.type === 'boss');
-    this.triggerScreenShake(e.type === 'boss' ? 0.8 : 0.12);
-    if (e.type === 'boss') {
+    this.ctx?.sound.playExplosion(e.type === EnemyType.BOSS);
+    this.triggerScreenShake(e.type === EnemyType.BOSS ? 0.8 : 0.12);
+    if (e.type === EnemyType.BOSS) {
       this.hitStopTimer = FX_CONFIG.BOSS_HIT_STOP;
     }
 
-    if (Math.random() < POWERUP_CONFIG.DROP_CHANCE || e.type === 'boss') {
-      const types: PowerUpType[] = ['spread', 'shield', 'rapid'];
+    if (
+      Math.random() < POWERUP_CONFIG.DROP_CHANCE ||
+      e.type === EnemyType.BOSS
+    ) {
+      const types: PowerUpType[] = [
+        PowerUpType.SPREAD,
+        PowerUpType.SHIELD,
+        PowerUpType.RAPID,
+      ];
       const chosen = types[Math.floor(Math.random() * types.length)];
       const p = this.powerUpPool.acquire();
       p.type = chosen;
@@ -856,14 +877,14 @@ export class ShooterLevel implements GameLevel {
         p.container.x = p.x;
         p.container.y = p.y;
 
-        if (chosen === 'shield') {
+        if (chosen === PowerUpType.SHIELD) {
           p.animSprite.visible = true;
           p.iconSprite.visible = false;
           p.animSprite.textures = this.shieldItemFrames;
           p.animSprite.animationSpeed = 0.22;
           p.animSprite.scale.set(0.5);
           p.animSprite.play();
-        } else if (chosen === 'spread') {
+        } else if (chosen === PowerUpType.SPREAD) {
           p.animSprite.visible = true;
           p.iconSprite.visible = false;
           p.animSprite.textures = this.zapperItemFrames;
@@ -903,7 +924,7 @@ export class ShooterLevel implements GameLevel {
     this.entitiesGfx.clear();
 
     for (const e of this.enemies) {
-      if (e.type === 'boss') {
+      if (e.type === EnemyType.BOSS) {
         const barWidth = 84;
         const healthPercent = Math.max(0, e.health / e.maxHealth);
         this.entitiesGfx
@@ -922,9 +943,9 @@ export class ShooterLevel implements GameLevel {
 
     for (const p of this.powerUps) {
       const auraColor =
-        p.type === 'shield'
+        p.type === PowerUpType.SHIELD
           ? Colors.BLUE
-          : p.type === 'spread'
+          : p.type === PowerUpType.SPREAD
             ? Colors.GREEN
             : Colors.YELLOW;
       const pulse = 1 + Math.sin(p.timeAlive * 6) * 0.15;
@@ -944,8 +965,8 @@ export class ShooterLevel implements GameLevel {
 
   async init(ctx: LevelContext) {
     this.ctx = ctx;
-    this.screenWidth = ctx.app.screen.width || 800;
-    this.screenHeight = ctx.app.screen.height || 600;
+    this.screenWidth = ctx.app.screen.width || ENGINE_CONFIG.DEFAULT_WIDTH;
+    this.screenHeight = ctx.app.screen.height || ENGINE_CONFIG.DEFAULT_HEIGHT;
 
     await loadAllAssets();
 

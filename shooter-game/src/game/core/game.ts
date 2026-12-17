@@ -1,7 +1,7 @@
 import type {Ticker} from 'pixi.js';
 import {Application} from 'pixi.js';
 
-import {Colors} from '@game/core/constants';
+import {Colors, ENGINE_CONFIG} from '@game/core/constants';
 import {InputManager} from '@game/core/input-manager';
 import type {LevelContext} from '@game/core/level.interface';
 import {ShooterLevel} from '@game/shooter/shooter.level';
@@ -29,8 +29,11 @@ export class Game {
   }
 
   private onTick(ticker: Ticker) {
-    const fixedDt = 1 / 60;
-    const frameDelta = Math.min(ticker.deltaMS / 1000, 0.1);
+    const fixedDt = ENGINE_CONFIG.FIXED_DELTA;
+    const frameDelta = Math.min(
+      ticker.deltaMS / 1000,
+      ENGINE_CONFIG.MAX_FRAME_DELTA,
+    );
 
     this.accumulator += frameDelta;
     while (this.accumulator >= fixedDt) {
@@ -49,9 +52,13 @@ export class Game {
     this.app = new Application();
 
     const initialWidth =
-      containerElement.clientWidth || window.innerWidth || 800;
+      containerElement.clientWidth ||
+      window.innerWidth ||
+      ENGINE_CONFIG.DEFAULT_WIDTH;
     const initialHeight =
-      containerElement.clientHeight || window.innerHeight || 600;
+      containerElement.clientHeight ||
+      window.innerHeight ||
+      ENGINE_CONFIG.DEFAULT_HEIGHT;
 
     await this.app.init({
       width: initialWidth,

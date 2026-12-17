@@ -1,6 +1,6 @@
 import {Injectable, signal} from '@angular/core';
 
-const STORAGE_KEY_MUTE = 'pixi_shooter_game_muted_v1';
+import {STORAGE_KEYS} from '@game/core/constants';
 
 @Injectable({
   providedIn: 'root',
@@ -63,7 +63,7 @@ export class SoundService {
   private loadMuteState() {
     if (typeof window === 'undefined' || !window.localStorage) return false;
     try {
-      return window.localStorage.getItem(STORAGE_KEY_MUTE) === 'true';
+      return window.localStorage.getItem(STORAGE_KEYS.AUDIO_MUTE) === 'true';
     } catch {
       return false;
     }
@@ -84,7 +84,7 @@ export class SoundService {
 
     if (typeof window !== 'undefined' && window.localStorage) {
       try {
-        window.localStorage.setItem(STORAGE_KEY_MUTE, String(nextMute));
+        window.localStorage.setItem(STORAGE_KEYS.AUDIO_MUTE, String(nextMute));
       } catch {
         // Ignore storage errors
       }

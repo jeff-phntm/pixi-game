@@ -2,7 +2,15 @@ import type {Texture} from 'pixi.js';
 import {AnimatedSprite, Container, Sprite} from 'pixi.js';
 
 import {ASSET_PATHS} from '@game/core/asset-loader';
+import {PLAYER_CONFIG} from '@game/core/constants';
 import {getStripFrames, getTexture} from '@game/core/helpers';
+
+export enum WeaponType {
+  AUTOCANNON = 'autocannon',
+  ENEMY = 'enemy',
+  ROCKET = 'rocket',
+  ZAPPER = 'zapper',
+}
 
 export interface Bullet {
   damage: number;
@@ -10,14 +18,18 @@ export interface Bullet {
   isEnemy: boolean;
   radius: number;
   sprite?: Sprite;
-  type?: 'autocannon' | 'zapper' | 'enemy';
+  type?: WeaponType;
   vx: number;
   vy: number;
   x: number;
   y: number;
 }
 
-export type EnemyType = 'basic' | 'zigzag' | 'boss';
+export enum EnemyType {
+  BASIC = 'basic',
+  BOSS = 'boss',
+  ZIGZAG = 'zigzag',
+}
 
 export interface Enemy {
   container?: Container;
@@ -36,7 +48,11 @@ export interface Enemy {
   y: number;
 }
 
-export type PowerUpType = 'spread' | 'shield' | 'rapid';
+export enum PowerUpType {
+  RAPID = 'rapid',
+  SHIELD = 'shield',
+  SPREAD = 'spread',
+}
 
 export interface PowerUp {
   animSprite?: AnimatedSprite;
@@ -64,7 +80,7 @@ export interface Particle {
 }
 
 export class Ship extends Container {
-  readonly radius = 18;
+  readonly radius = PLAYER_CONFIG.RADIUS;
 
   private autocannonFrames: Texture[] = [];
   private baseSprite!: Sprite;
@@ -120,7 +136,7 @@ export class Ship extends Container {
     );
     this.zapperFrames = getStripFrames(ASSET_PATHS.WEAPON_ZAPPER, 48, 48, 14);
 
-    const shipScale = 1.35;
+    const shipScale = PLAYER_CONFIG.SCALE;
 
     this.thrustSprite = new AnimatedSprite(this.idleThrustFrames);
     this.thrustSprite.anchor.set(0.5);

@@ -1,12 +1,12 @@
 import {Injectable} from '@angular/core';
 
+import {STORAGE_KEYS} from '@game/core/constants';
+
 export interface ShooterStats {
   highScore: number;
   highestStage: number;
   totalGames: number;
 }
-
-const STORAGE_KEY = 'pixi_shooter_game_stats';
 
 @Injectable({
   providedIn: 'root',
@@ -25,7 +25,7 @@ export class StorageService {
   private loadStats() {
     if (typeof window === 'undefined' || !window.localStorage) return;
     try {
-      const data = window.localStorage.getItem(STORAGE_KEY);
+      const data = window.localStorage.getItem(STORAGE_KEYS.STATS);
       if (data) {
         const parsed = JSON.parse(data);
         const savedStage =
@@ -75,7 +75,10 @@ export class StorageService {
 
     if (typeof window !== 'undefined' && window.localStorage) {
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.stats));
+        window.localStorage.setItem(
+          STORAGE_KEYS.STATS,
+          JSON.stringify(this.stats),
+        );
       } catch (e) {
         console.warn('Unable to persist stats to localStorage', e);
       }
