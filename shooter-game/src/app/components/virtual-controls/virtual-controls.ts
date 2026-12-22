@@ -3,10 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+
+import {GameStateService} from '@app/services/game-state';
 
 @Component({
   selector: 'app-virtual-controls',
@@ -17,6 +20,7 @@ import {
 })
 export class VirtualControlsComponent {
   private readonly maxRadius = 45;
+  protected readonly gameStateService = inject(GameStateService);
 
   readonly buttonAction = output<{isDown: boolean; name: string}>();
   readonly joystickBaseRef =
@@ -53,9 +57,9 @@ export class VirtualControlsComponent {
     this.knobY.set(ky);
 
     this.joystickMove.emit({
+      active: true,
       x: kx / this.maxRadius,
       y: ky / this.maxRadius,
-      active: true,
     });
   }
 
@@ -77,10 +81,10 @@ export class VirtualControlsComponent {
     this.pointerId = null;
     this.knobX.set(0);
     this.knobY.set(0);
-    this.joystickMove.emit({x: 0, y: 0, active: false});
+    this.joystickMove.emit({active: false, x: 0, y: 0});
   }
 
   triggerButton(name: string, isDown: boolean) {
-    this.buttonAction.emit({name, isDown});
+    this.buttonAction.emit({isDown, name});
   }
 }

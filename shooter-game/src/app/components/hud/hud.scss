@@ -70,6 +70,38 @@
   color: #a855f7;
 }
 
+.bombs-lbl {
+  color: #fde68a;
+}
+
+.bombs-container {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.bomb-icon {
+  width: 14px;
+  height: 14px;
+  stroke: #334155;
+  fill: none;
+  transition:
+    stroke 0.2s,
+    filter 0.2s,
+    transform 0.2s;
+
+  &.active {
+    stroke: #f59e0b;
+    filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.8));
+    transform: scale(1.05);
+  }
+}
+
+.empty-bombs {
+  color: #64748b;
+  font-size: 11px;
+}
+
 .lives-container {
   display: flex;
   gap: 6px;

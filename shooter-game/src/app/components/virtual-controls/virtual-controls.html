@@ -18,6 +18,21 @@
   <div class="actions-zone">
     <button
       type="button"
+      class="action-btn bomb-btn"
+      [class.disabled]="gameStateService.currentBombs() === 0"
+      (pointerdown)="triggerButton('bomb', true)"
+      (pointerup)="triggerButton('bomb', false)"
+      (pointercancel)="triggerButton('bomb', false)">
+      <svg class="btn-icon bomb-icon" aria-hidden="true">
+        <use href="assets/icons.svg#rocket" />
+      </svg>
+      <span class="btn-label"
+        >BOMB ({{ gameStateService.currentBombs() }})</span
+      >
+    </button>
+
+    <button
+      type="button"
       class="action-btn fire-btn"
       (pointerdown)="triggerButton('fire', true)"
       (pointerup)="triggerButton('fire', false)"

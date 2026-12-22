@@ -1,5 +1,6 @@
 import {inject, Injectable, signal} from '@angular/core';
 
+import {BOMB_CONFIG} from '@game/core/constants';
 import {StorageService} from '@app/services/storage';
 
 export type GameLevelType = 'menu' | 'game';
@@ -11,6 +12,7 @@ export class GameStateService {
   private readonly storageService = inject(StorageService);
 
   readonly activeLevel = signal<GameLevelType>('menu');
+  readonly currentBombs = signal<number>(BOMB_CONFIG.INITIAL_STOCK);
   readonly currentLives = signal(3);
   readonly currentScore = signal(0);
   readonly currentStage = signal(1);
@@ -31,6 +33,7 @@ export class GameStateService {
     this.isVictory.set(false);
     this.enemiesCleared.set(0);
     this.stageEnemyTarget.set(6);
+    this.currentBombs.set(BOMB_CONFIG.INITIAL_STOCK);
   }
 
   setPaused(paused: boolean) {
@@ -83,5 +86,21 @@ export class GameStateService {
 
   setLives(lives: number) {
     this.currentLives.set(lives);
+  }
+
+  addBomb() {
+    this.currentBombs.update(n => Math.min(BOMB_CONFIG.MAX_STOCK, n + 1));
+  }
+
+  useBomb(): boolean {
+    if (this.currentBombs() > 0) {
+      this.currentBombs.update(n => Math.max(0, n - 1));
+      return true;
+    }
+    return false;
+  }
+
+  setBombs(count: number) {
+    this.currentBombs.set(Math.min(BOMB_CONFIG.MAX_STOCK, Math.max(0, count)));
   }
 }

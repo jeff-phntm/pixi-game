@@ -11,6 +11,7 @@ import {
 
 import {ASSET_PATHS} from '@game/core/asset-loader';
 import {
+  BOMB_CONFIG,
   BOSS_COMBAT_CONFIG,
   BOSS_PROFILES,
   CAMPAIGN_CONFIG,
@@ -71,6 +72,22 @@ export class ShooterLevel implements GameLevel {
 
   readonly container = new Container();
 
+  private activeEmp: {
+    alpha: number;
+    maxRadius: number;
+    radius: number;
+    x: number;
+    y: number;
+  } | null = null;
+
+  private activeRocket: {
+    sprite: AnimatedSprite;
+    vx: number;
+    vy: number;
+    x: number;
+    y: number;
+  } | null = null;
+
   private autocannonBulletTex!: Texture;
   private bannerText!: Text;
   private bannerTimer = 0;
@@ -102,6 +119,7 @@ export class ShooterLevel implements GameLevel {
   private powerUps: PowerUp[] = [];
   private rapidItemTex!: Texture;
   private rapidTimer = 0;
+  private rocketFrames: Texture[] = [];
   private score = 0;
   private screenHeight: number = ENGINE_CONFIG.DEFAULT_HEIGHT;
   private screenShake = 0;
@@ -304,6 +322,33 @@ export class ShooterLevel implements GameLevel {
       this.starGfx
         .circle(star.x, star.y, star.size)
         .fill({color: Colors.WHITE, alpha: star.alpha});
+    }
+  }
+
+  private updateTacticalRocket(dtSeconds: number) {
+    if (!this.activeRocket) return;
+    const r = this.activeRocket;
+    r.y += r.vy * dtSeconds;
+    r.sprite.x = r.x;
+    r.sprite.y = r.y;
+
+    if (Math.random() < 0.7) {
+      this.spawnHitParticles(r.x, r.y + 16, Colors.ORANGE, 2);
+      this.spawnHitParticles(r.x, r.y + 16, Colors.YELLOW, 1);
+    }
+
+    let shouldDetonate = r.y <= this.screenHeight * 0.4;
+    if (!shouldDetonate) {
+      for (const e of this.enemies) {
+        if (e.isAlive && Math.hypot(r.x - e.x, r.y - e.y) < e.radius + 16) {
+          shouldDetonate = true;
+          break;
+        }
+      }
+    }
+
+    if (shouldDetonate) {
+      this.detonateEmpShockwave(r.x, r.y);
     }
   }
 
@@ -603,6 +648,17 @@ export class ShooterLevel implements GameLevel {
     }
   }
 
+  private updateEmpShockwave(dtSeconds: number) {
+    if (!this.activeEmp) return;
+    const emp = this.activeEmp;
+    emp.radius += BOMB_CONFIG.SHOCKWAVE_SPEED * dtSeconds;
+    emp.alpha = Math.max(0, 1 - emp.radius / emp.maxRadius);
+
+    if (emp.radius >= emp.maxRadius) {
+      this.activeEmp = null;
+    }
+  }
+
   private updateEnemies(dtSeconds: number) {
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i];
@@ -851,6 +907,7 @@ export class ShooterLevel implements GameLevel {
     this.triggerScreenShake(e.type === EnemyType.BOSS ? 0.8 : 0.12);
     if (e.type === EnemyType.BOSS) {
       this.hitStopTimer = FX_CONFIG.BOSS_HIT_STOP;
+      this.ctx?.gameState.addBomb();
     }
 
     if (
@@ -902,6 +959,49 @@ export class ShooterLevel implements GameLevel {
     }
   }
 
+  private detonateEmpShockwave(x: number, y: number) {
+    if (this.activeRocket) {
+      this.bulletContainer.removeChild(this.activeRocket.sprite);
+      this.activeRocket.sprite.destroy();
+      this.activeRocket = null;
+    }
+
+    this.activeEmp = {
+      alpha: 1.0,
+      maxRadius: BOMB_CONFIG.MAX_RADIUS,
+      radius: 12,
+      x,
+      y,
+    };
+
+    this.ctx?.sound.playEmpBlast();
+    this.triggerScreenShake(0.85);
+
+    this.spawnHitParticles(x, y, Colors.BLUE, 35);
+    this.spawnHitParticles(x, y, Colors.WHITE, 25);
+    this.spawnHitParticles(x, y, Colors.YELLOW, 20);
+
+    for (let i = this.bullets.length - 1; i >= 0; i--) {
+      const b = this.bullets[i];
+      if (b.isEnemy) {
+        b.isAlive = false;
+        this.bulletPool.release(b);
+        this.bullets.splice(i, 1);
+        this.spawnHitParticles(b.x, b.y, Colors.BLUE, 4);
+      }
+    }
+
+    for (let ei = this.enemies.length - 1; ei >= 0; ei--) {
+      const e = this.enemies[ei];
+      if (!e.isAlive) continue;
+      e.health -= BOMB_CONFIG.DAMAGE;
+      this.spawnHitParticles(e.x, e.y, Colors.BLUE, 14);
+      if (e.health <= 0) {
+        this.destroyEnemy(e, ei);
+      }
+    }
+  }
+
   private spawnHitParticles(x: number, y: number, color: number, count = 12) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
@@ -920,8 +1020,40 @@ export class ShooterLevel implements GameLevel {
     }
   }
 
+  private launchTacticalRocket() {
+    const sprite = new AnimatedSprite(this.rocketFrames);
+    sprite.anchor.set(0.5);
+    sprite.animationSpeed = 0.25;
+    sprite.scale.set(1.4);
+    sprite.play();
+    sprite.x = this.ship.x;
+    sprite.y = this.ship.y - 24;
+    this.bulletContainer.addChild(sprite);
+
+    this.activeRocket = {
+      sprite,
+      vx: 0,
+      vy: BOMB_CONFIG.ROCKET_SPEED,
+      x: this.ship.x,
+      y: this.ship.y - 24,
+    };
+
+    this.ctx?.sound.playRocketLaunch();
+    this.triggerScreenShake(0.3);
+    this.spawnHitParticles(this.ship.x, this.ship.y - 12, Colors.ORANGE, 16);
+  }
+
   private renderEntities() {
     this.entitiesGfx.clear();
+
+    if (this.activeEmp) {
+      const emp = this.activeEmp;
+      this.entitiesGfx
+        .circle(emp.x, emp.y, emp.radius)
+        .stroke({alpha: emp.alpha, color: Colors.BLUE, width: 4})
+        .circle(emp.x, emp.y, Math.max(0, emp.radius - 8))
+        .stroke({alpha: emp.alpha * 0.8, color: Colors.WHITE, width: 2});
+    }
 
     for (const e of this.enemies) {
       if (e.type === EnemyType.BOSS) {
@@ -983,6 +1115,7 @@ export class ShooterLevel implements GameLevel {
       8,
     )[0];
     this.bossBulletTex = getStripFrames(ASSET_PATHS.PROJ_BIGGUN, 32, 32, 10)[0];
+    this.rocketFrames = getStripFrames(ASSET_PATHS.PROJ_ROCKET, 32, 32, 3);
 
     this.basicHullTex = getTexture(ASSET_PATHS.SHIP_BASE_FULL);
     this.zigzagHullTex = getTexture(ASSET_PATHS.SHIP_BASE_SLIGHT);
@@ -1073,6 +1206,13 @@ export class ShooterLevel implements GameLevel {
     this.container.x = 0;
     this.container.y = 0;
     this.showStageBanner(1);
+
+    if (this.activeRocket) {
+      this.bulletContainer.removeChild(this.activeRocket.sprite);
+      this.activeRocket.sprite.destroy();
+      this.activeRocket = null;
+    }
+    this.activeEmp = null;
 
     if (this.bulletPool) {
       this.bullets.forEach(b => this.bulletPool.release(b));
@@ -1211,6 +1351,18 @@ export class ShooterLevel implements GameLevel {
       this.shootPlayerBullets();
     }
 
+    if (
+      this.ctx.input.isBombPressed() &&
+      !this.activeRocket &&
+      !this.activeEmp
+    ) {
+      if (this.ctx.gameState.useBomb()) {
+        this.launchTacticalRocket();
+      }
+    }
+
+    this.updateTacticalRocket(dtSeconds);
+    this.updateEmpShockwave(dtSeconds);
     this.updateEnemySpawns(dtSeconds);
     this.updateBullets(dtSeconds);
     this.updateEnemies(dtSeconds);
@@ -1246,6 +1398,12 @@ export class ShooterLevel implements GameLevel {
   }
 
   destroy(options?: DestroyOptions) {
+    if (this.activeRocket) {
+      this.bulletContainer.removeChild(this.activeRocket.sprite);
+      this.activeRocket.sprite.destroy();
+      this.activeRocket = null;
+    }
+    this.activeEmp = null;
     this.bulletPool?.clear();
     this.enemyPool?.clear();
     this.powerUpPool?.clear();

@@ -265,6 +265,84 @@ export class SoundService {
     });
   }
 
+  playRocketLaunch() {
+    if (this.isMuted() || !this.ensureContext() || !this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(380, now + 0.22);
+
+    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.23);
+  }
+
+  playEmpBlast() {
+    if (
+      this.isMuted() ||
+      !this.ensureContext() ||
+      !this.ctx ||
+      !this.noiseBuffer
+    ) {
+      return;
+    }
+
+    const now = this.ctx.currentTime;
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1200, now);
+    filter.frequency.exponentialRampToValueAtTime(80, now + 0.8);
+
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.65, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(this.sfxGain);
+    noise.start(now);
+    noise.stop(now + 0.82);
+
+    const ring = this.ctx.createOscillator();
+    const ringGain = this.ctx.createGain();
+    ring.type = 'sine';
+    ring.frequency.setValueAtTime(1300, now);
+    ring.frequency.exponentialRampToValueAtTime(260, now + 0.5);
+
+    ringGain.gain.setValueAtTime(0.4, now);
+    ringGain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+
+    ring.connect(ringGain);
+    ringGain.connect(this.sfxGain);
+    ring.start(now);
+    ring.stop(now + 0.52);
+
+    const sub = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(95, now);
+    sub.frequency.exponentialRampToValueAtTime(22, now + 0.9);
+
+    subGain.gain.setValueAtTime(0.7, now);
+    subGain.gain.exponentialRampToValueAtTime(0.01, now + 0.9);
+
+    sub.connect(subGain);
+    subGain.connect(this.sfxGain);
+    sub.start(now);
+    sub.stop(now + 0.92);
+  }
+
   startBgm() {
     if (this.isBgmPlaying || !this.ensureContext()) return;
     this.isBgmPlaying = true;

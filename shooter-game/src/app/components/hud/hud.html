@@ -22,6 +22,19 @@
   </div>
 
   <div class="hud-center">
+    <div class="hud-item bombs-item">
+      <span class="hud-label bombs-lbl">BOMBS</span>
+      <div class="bombs-container">
+        @for (i of bombSlots(); track i) {
+          <svg class="bomb-icon active" aria-hidden="true">
+            <use href="assets/icons.svg#rocket" />
+          </svg>
+        } @empty {
+          <span class="hud-value empty-bombs">0</span>
+        }
+      </div>
+    </div>
+
     <div class="hud-item best-item">
       <span class="hud-label">BEST</span>
       <span class="hud-value best-val">{{ gameStateService.highScore() }}</span>

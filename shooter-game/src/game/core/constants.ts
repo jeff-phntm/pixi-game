@@ -31,6 +31,15 @@ export interface BossProfile {
   thrustColor: number;
 }
 
+export const BOMB_CONFIG = {
+  DAMAGE: 120,
+  INITIAL_STOCK: 2,
+  MAX_RADIUS: 420,
+  MAX_STOCK: 5,
+  ROCKET_SPEED: -520,
+  SHOCKWAVE_SPEED: 850,
+} as const;
+
 export const BOSS_COMBAT_CONFIG = {
   BULLET_DRIFT: 140,
   BULLET_RADIUS: 7,

@@ -12,6 +12,7 @@ export class InputManager {
   private readonly onKeyUpBound: (e: KeyboardEvent) => void;
   private virtualActionHeld = false;
   private virtualActionJustPressed = false;
+  private virtualBombJustPressed = false;
   private virtualPauseJustPressed = false;
 
   constructor() {
@@ -25,9 +26,16 @@ export class InputManager {
 
   private onKeyDown(e: KeyboardEvent) {
     if (
-      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(
-        e.code,
-      )
+      [
+        'ArrowUp',
+        'ArrowDown',
+        'ArrowLeft',
+        'ArrowRight',
+        'Space',
+        'KeyB',
+        'ShiftLeft',
+        'ShiftRight',
+      ].includes(e.code)
     ) {
       e.preventDefault();
     }
@@ -52,6 +60,10 @@ export class InputManager {
         this.virtualActionJustPressed = true;
       }
       this.virtualActionHeld = isDown;
+    } else if (name === 'bomb') {
+      if (isDown) {
+        this.virtualBombJustPressed = true;
+      }
     } else if (name === 'pause' && isDown) {
       this.virtualPauseJustPressed = true;
     }
@@ -98,6 +110,15 @@ export class InputManager {
     );
   }
 
+  isBombPressed() {
+    return (
+      this.virtualBombJustPressed ||
+      this.keysJustPressed.has('KeyB') ||
+      this.keysJustPressed.has('ShiftLeft') ||
+      this.keysJustPressed.has('ShiftRight')
+    );
+  }
+
   isPausePressed() {
     return (
       this.virtualPauseJustPressed ||
@@ -109,6 +130,7 @@ export class InputManager {
   endFrame() {
     this.keysJustPressed.clear();
     this.virtualActionJustPressed = false;
+    this.virtualBombJustPressed = false;
     this.virtualPauseJustPressed = false;
   }
 

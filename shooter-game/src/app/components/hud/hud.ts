@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   output,
 } from '@angular/core';
@@ -18,6 +19,10 @@ import {SoundService} from '@app/services/sound';
 export class HudComponent {
   protected readonly gameStateService = inject(GameStateService);
   protected readonly soundService = inject(SoundService);
+
+  readonly bombSlots = computed(() =>
+    Array.from({length: this.gameStateService.currentBombs()}, (_, i) => i + 1),
+  );
 
   readonly pauseClick = output();
 }

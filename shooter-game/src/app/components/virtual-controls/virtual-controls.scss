@@ -64,8 +64,53 @@
 .actions-zone {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
+}
+
+.bomb-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #f59e0b 0%, #b45309 100%);
+  border: 2px solid #fde68a;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+  touch-action: none;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    opacity 0.2s;
+
+  &:active:not(.disabled) {
+    transform: scale(0.92);
+    box-shadow: 0 0 30px rgba(245, 158, 11, 0.85);
+  }
+
+  &.disabled {
+    opacity: 0.35;
+    filter: grayscale(80%);
+    cursor: not-allowed;
+  }
+
+  .bomb-icon {
+    width: 18px;
+    height: 18px;
+    stroke: #ffffff;
+    fill: none;
+    display: block;
+  }
+
+  .btn-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+  }
 }
 
 .fire-btn {
@@ -129,6 +174,13 @@
   .joystick-knob {
     width: 48px;
     height: 48px;
+  }
+  .bomb-btn {
+    width: 58px;
+    height: 58px;
+    .btn-label {
+      font-size: 6px;
+    }
   }
   .fire-btn {
     width: 74px;
