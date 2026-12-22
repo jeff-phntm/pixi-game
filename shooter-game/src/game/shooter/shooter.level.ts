@@ -1243,6 +1243,7 @@ export class ShooterLevel implements GameLevel {
       this.ctx.gameState.setStage(1);
       this.ctx.gameState.setStageProgress(0, 6);
       this.ctx.gameState.setLives(PLAYER_CONFIG.INITIAL_LIVES);
+      this.ctx.gameState.setBombs(BOMB_CONFIG.INITIAL_STOCK);
       this.ctx.gameState.setPaused(false);
       this.ctx.gameState.setGameOver(false);
     }
