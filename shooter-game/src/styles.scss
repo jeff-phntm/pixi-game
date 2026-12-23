@@ -1,3 +1,55 @@
+/* Typography & Design Tokens */
+:root {
+  /* Font Stacks */
+  --font-arcade: 'Press Start 2P', monospace;
+  --font-ui:
+    'Rajdhani', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    sans-serif;
+
+  /* Modular Typography Scale */
+  --text-2xs: 8px;
+  --text-xs: 10px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+
+  /* Border Radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Color Tokens */
+  --color-bg-base: #030712;
+  --color-bg-panel: rgba(15, 23, 42, 0.95);
+  --color-bg-card: rgba(30, 41, 59, 0.6);
+  --color-border: rgba(148, 163, 184, 0.25);
+
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-text-dim: #64748b;
+
+  --color-cyan: #38bdf8;
+  --color-cyan-hover: #0ea5e9;
+  --color-cyan-dark: #0284c7;
+  --color-yellow: #facc15;
+  --color-yellow-light: #fde68a;
+  --color-amber: #f59e0b;
+  --color-amber-dark: #b45309;
+  --color-red: #ef4444;
+  --color-red-dark: #b91c1c;
+  --color-rose: #f43f5e;
+  --color-rose-light: #fda4af;
+  --color-purple: #a855f7;
+  --color-green: #22c55e;
+  --color-green-light: #86efac;
+}
+
 /* Global Styles */
 *,
 *::before,
@@ -14,15 +66,9 @@ body {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: #030712;
-  font-family:
-    'Rajdhani',
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  color: #f8fafc;
+  background-color: var(--color-bg-base);
+  font-family: var(--font-ui);
+  color: var(--color-text-primary);
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
@@ -33,4 +79,14 @@ body {
 body {
   position: fixed;
   inset: 0;
+}
+
+/* Utility Typography Classes */
+.font-arcade {
+  font-family: var(--font-arcade);
+  letter-spacing: 0.05em;
+}
+
+.font-ui {
+  font-family: var(--font-ui);
 }

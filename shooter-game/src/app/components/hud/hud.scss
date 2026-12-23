@@ -1,3 +1,5 @@
+@use 'spacing' as *;
+
 :host {
   position: absolute;
   top: 0;
@@ -11,7 +13,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 24px;
+  padding: space(3) space(6);
   background: linear-gradient(
     180deg,
     rgba(3, 7, 18, 0.85) 0%,
@@ -25,7 +27,7 @@
 .hud-center {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: space(5);
 }
 
 .hud-item {
@@ -35,55 +37,55 @@
 }
 
 .hud-label {
-  font-size: 10px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 1.5px;
-  color: #94a3b8;
+  color: var(--color-text-muted);
   text-transform: uppercase;
 }
 
 .hud-value {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 14px;
-  color: #f8fafc;
+  font-family: var(--font-arcade);
+  font-size: var(--text-md);
+  color: var(--color-text-primary);
   text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
 }
 
 .score-val {
-  color: #38bdf8;
+  color: var(--color-cyan);
 }
 
 .wave-val {
-  color: #facc15;
+  color: var(--color-yellow);
 }
 
 .target-lbl {
-  color: #fda4af;
+  color: var(--color-rose-light);
 }
 
 .target-val {
-  color: #f43f5e;
+  color: var(--color-rose);
   text-shadow: 0 0 10px rgba(244, 63, 94, 0.75);
 }
 
 .best-val {
-  color: #a855f7;
+  color: var(--color-purple);
 }
 
 .bombs-lbl {
-  color: #fde68a;
+  color: var(--color-yellow-light);
 }
 
 .bombs-container {
   display: flex;
-  gap: 4px;
+  gap: space(1);
   align-items: center;
 }
 
 .bomb-icon {
   width: 14px;
   height: 14px;
-  stroke: #334155;
+  stroke: var(--color-text-dim);
   fill: none;
   transition:
     stroke 0.2s,
@@ -91,15 +93,15 @@
     transform 0.2s;
 
   &.active {
-    stroke: #f59e0b;
+    stroke: var(--color-amber);
     filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.8));
     transform: scale(1.05);
   }
 }
 
 .empty-bombs {
-  color: #64748b;
-  font-size: 11px;
+  color: var(--color-text-dim);
+  font-size: var(--text-xs);
 }
 
 .lives-container {
@@ -131,12 +133,12 @@
 .pause-btn,
 .audio-btn {
   pointer-events: auto;
-  background: rgba(30, 41, 59, 0.6);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  color: #f8fafc;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -156,8 +158,8 @@
 
   &:hover {
     background: rgba(51, 65, 85, 0.9);
-    border-color: #38bdf8;
-    color: #38bdf8;
+    border-color: var(--color-cyan);
+    color: var(--color-cyan);
   }
 
   &:active {
@@ -172,12 +174,12 @@
   .hud-left,
   .hud-right,
   .hud-center {
-    gap: 8px;
+    gap: space(2);
   }
   .hud-value {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
   .hud-label {
-    font-size: 7px;
+    font-size: var(--text-2xs);
   }
 }

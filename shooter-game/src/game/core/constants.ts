@@ -183,6 +183,11 @@ export const STORAGE_KEYS = {
   STATS: 'pixi_shooter_game_stats_v1',
 } as const;
 
+export const TYPOGRAPHY_CONFIG = {
+  FONT_ARCADE: "'Press Start 2P', monospace",
+  FONT_UI: "'Rajdhani', sans-serif",
+} as const;
+
 export const WEAPON_CONFIG = {
   AUTOCANNON_COOLDOWN: 0.16,
   BULLET_SPEED: -680,

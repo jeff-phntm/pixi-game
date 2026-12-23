@@ -1,3 +1,5 @@
+@use 'spacing' as *;
+
 :host {
   position: absolute;
   inset: 0;
@@ -14,7 +16,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding: 24px;
+  padding: space(6);
 }
 
 .joystick-zone,
@@ -72,8 +74,12 @@
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #f59e0b 0%, #b45309 100%);
-  border: 2px solid #fde68a;
+  background: radial-gradient(
+    circle at 30% 30%,
+    var(--color-amber) 0%,
+    var(--color-amber-dark) 100%
+  );
+  border: 2px solid var(--color-yellow-light);
   color: #ffffff;
   cursor: pointer;
   display: flex;
@@ -108,8 +114,8 @@
   }
 
   .btn-label {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 7px;
+    font-family: var(--font-arcade);
+    font-size: var(--text-2xs);
   }
 }
 
@@ -117,7 +123,11 @@
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #ef4444 0%, #b91c1c 100%);
+  background: radial-gradient(
+    circle at 30% 30%,
+    var(--color-red) 0%,
+    var(--color-red-dark) 100%
+  );
   border: 3px solid #fecdd3;
   color: #ffffff;
   cursor: pointer;
@@ -146,8 +156,8 @@
   }
 
   .btn-label {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
+    font-family: var(--font-arcade);
+    font-size: var(--text-xs);
   }
 }
 
@@ -165,7 +175,7 @@
 
 @media (max-width: 600px) {
   .controls-container {
-    padding: 16px;
+    padding: space(4);
   }
   .joystick-base {
     width: 110px;
@@ -179,7 +189,7 @@
     width: 58px;
     height: 58px;
     .btn-label {
-      font-size: 6px;
+      font-size: var(--text-2xs);
     }
   }
   .fire-btn {

@@ -23,6 +23,7 @@ import {
   POOL_CONFIG,
   POWERUP_CONFIG,
   STARFIELD_CONFIG,
+  TYPOGRAPHY_CONFIG,
   WEAPON_CONFIG,
 } from '@game/core/constants';
 import {getStripFrames, getTexture, loadAllAssets} from '@game/core/helpers';
@@ -1159,7 +1160,7 @@ export class ShooterLevel implements GameLevel {
           distance: 2,
         },
         fill: Colors.BLUE,
-        fontFamily: ['Press Start 2P', 'monospace'],
+        fontFamily: TYPOGRAPHY_CONFIG.FONT_ARCADE,
         fontSize: 12,
       }),
     });

@@ -1,0 +1,6 @@
+// Atomic 4px Spacer Grid (matching Diamond Valley)
+$base-space: 4px;
+
+@function space($multiplier) {
+  @return $multiplier * $base-space;
+}
